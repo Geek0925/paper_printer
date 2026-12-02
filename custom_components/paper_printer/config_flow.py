@@ -79,7 +79,8 @@ class PaperPrinterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     # 入口：扫描 / 手动
     # ------------------------------------------------------------------
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> FlowResult:
-        return self.async_show_menu(step_id="user", menu_options=["scan", "manual"])
+        # 打开集成即扫描周边设备；手动 MAC 作为列表底部的选项
+        return await self.async_step_scan()
 
     # ------------------------------------------------------------------
     # 扫描周边蓝牙设备
