@@ -3,18 +3,28 @@
 from __future__ import annotations
 
 import logging
+import time
 from dataclasses import dataclass
 
+from homeassistant.components import bluetooth
+from homeassistant.components.bluetooth import (
+    BluetoothChange,
+    BluetoothScanningMode,
+    BluetoothServiceInfoBleak,
+)
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 
 from .const import CONF_ADDRESS, CONF_MODEL, CONF_NAME, CONF_PAPER_WIDTH, DOMAIN, PLATFORMS
 from .coordinator import PaperPrinterCoordinator
 from .device import PaperPrinterDevice
-from .profiles import resolve_profile
+from .profiles import find_profile, resolve_profile
 from .services import async_register_services
 
 _LOGGER = logging.getLogger(__name__)
+
+KEY_DISCOVERY = "discovery_unsub"
+DISCOVERY_REPEAT_SECONDS = 300
 
 
 @dataclass
@@ -28,7 +38,64 @@ PaperPrinterConfigEntry = ConfigEntry[RuntimeData]
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     await async_register_services(hass)
+    _async_setup_discovery(hass)
     return True
+
+
+@callback
+def _async_setup_discovery(hass: HomeAssistant) -> None:
+    """监听所有可连接广播，命中机型表就发起 HA 发现流程（进入「已发现」列表）。
+
+    manifest 里的 matcher 受 HA「local_name 前缀至少 3 字符」限制，
+    D1 / X1 / M2 这类 2 字符机型名无法表达；这里用 Python 侧完整机型表匹配，
+    所以任何已知机型都能出现在发现列表里。
+    """
+    store = hass.data.setdefault(DOMAIN, {})
+    if store.get(KEY_DISCOVERY):
+        return
+
+    seen: dict[str, float] = {}
+
+    @callback
+    def _on_advert(service_info: BluetoothServiceInfoBleak, change: BluetoothChange) -> None:
+        name = (service_info.name or "").strip()
+        if not name:
+            return
+        if find_profile(name).model == "Unknown":
+            return
+        address = str(service_info.address).upper()
+
+        now = time.monotonic()
+        if (last := seen.get(address)) and now - last < DISCOVERY_REPEAT_SECONDS:
+            return
+
+        for entry in hass.config_entries.async_entries(DOMAIN):
+            if str(entry.data.get(CONF_ADDRESS, "")).upper() == address:
+                return
+
+        for flow in hass.config_entries.flow.async_progress():
+            context = flow.get("context") or {}
+            if flow.get("handler") == DOMAIN and str(context.get("unique_id", "")).upper() == address:
+                return
+
+        seen[address] = now
+        _LOGGER.debug("发现打印机候选 %s (%s)，发起发现流程", name, address)
+        hass.async_create_task(
+            hass.config_entries.flow.async_init(
+                DOMAIN,
+                context={"source": "bluetooth"},
+                data=service_info,
+            ),
+            f"paper_printer_discover_{address}",
+        )
+
+    store[KEY_DISCOVERY] = bluetooth.async_register_callback(
+        hass,
+        _on_advert,
+        {"connectable": True},
+        BluetoothScanningMode.ACTIVE,
+    )
+    _LOGGER.debug("已注册广播发现监听")
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: PaperPrinterConfigEntry) -> bool:
@@ -36,7 +103,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: PaperPrinterConfigEntry)
 
     data = entry.data
     address = str(data.get(CONF_ADDRESS) or "")
-
     name = data.get(CONF_NAME) or address
     model = data.get(CONF_MODEL) or "auto"
     profile = resolve_profile(
