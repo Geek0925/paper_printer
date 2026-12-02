@@ -1,3 +1,5 @@
+![Paper Printer](docs/banner.png)
+
 # Paper Printer · 热敏便签打印机（Home Assistant / HACS）
 
 通过**本地蓝牙 BLE** 驱动智物芽（`com.frogtosea.zhiwuya`）系列热敏便签 / 标签打印机的 Home Assistant 自定义集成。
