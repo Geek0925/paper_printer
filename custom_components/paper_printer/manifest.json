@@ -1,0 +1,37 @@
+{
+  "domain": "paper_printer",
+  "name": "热敏便签打印机 (Paper Printer)",
+  "codeowners": [
+    "@Geek0925"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "bluetooth"
+  ],
+  "documentation": "https://github.com/Geek0925/hacs",
+  "integration_type": "device",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/Geek0925/hacs/issues",
+  "loggers": [
+    "custom_components.paper_printer"
+  ],
+  "requirements": [
+    "bleak-retry-connector>=3.5.0",
+    "segno>=1.6.0"
+  ],
+  "bluetooth": [
+    {
+      "service_uuid": "0000ae00-0000-1000-8000-00805f9b34fb"
+    },
+    {
+      "service_uuid": "0000ff00-0000-1000-8000-00805f9b34fb"
+    },
+    {
+      "service_uuid": "0000ab00-0000-1000-8000-00805f9b34fb"
+    },
+    {
+      "service_uuid": "0000ae80-0000-1000-8000-00805f9b34fb"
+    }
+  ],
+  "version": "1.0.0"
+}

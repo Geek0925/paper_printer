@@ -1,0 +1,147 @@
+# 热敏便签打印机（Paper Printer）
+
+Home Assistant / HACS 自定义集成：通过**本地蓝牙 BLE** 驱动智物芽（`com.frogtosea.zhiwuya`）
+系列热敏便签 / 标签打印机。**不联网、不登录、不需要激活码。**
+
+> 协议、机型表、二值化与位图编码均从 App 4.1.7.14 反编译还原并逐字节验证，
+> 技术细节见仓库 [docs/protocol.md](../../docs/protocol.md)。
+
+## 功能
+
+- BLE 直连：自动协商 MTU、按 `MTU-3` 分片、遵守设备流控（缓冲满/空）
+- 打印**文本**（换行 / 字号 / 对齐）、**图片**（路径或 URL，自动二值化，可选抖动）、**二维码**
+- 打印**内置模板**：97 套（待办 31 / 便签 30 / 标签 21 / 课表 15），支持字段填值
+- 实体：电量、状态（就绪/打印中/缺纸/开盖/过热/离线）、测试打印按钮
+- 每台打印机串行队列 + 全局锁，避免并发写坏数据
+
+## 安装
+
+手动：把 `custom_components/paper_printer` 复制到 HA 配置目录的 `custom_components/`，重启。
+
+依赖由 HA 自动安装：`bleak-retry-connector`、`segno`；Pillow 随 Home Assistant 自带。
+
+## 添加打印机
+
+**设置 → 设备与服务 → 添加集成 → 搜索 “Paper Printer / 热敏便签打印机”**。
+
+- 输入蓝牙 MAC（`AA:BB:CC:DD:EE:FF`）；**手动 MAC 是主路径**，多数机型广播包不含服务 UUID
+- 机型默认 `auto`（按广播名最长前缀匹配），也可手动指定
+- 打印宽度默认 384 dots（58mm / 200dpi），宽幅机型改为 864 / 1600 / 2400
+- 「添加前测试连接」可取消，便于离线先建档
+
+> 手机 App 正在连接时请先断开，手机蓝牙会独占设备。
+
+## 服务
+
+### 打印文本
+
+```yaml
+service: paper_printer.print_text
+data:
+  text: "买牛奶\n写作业\n19:00 跑步"
+  font_size: 28
+  align: left
+```
+
+### 打印图片
+
+```yaml
+service: paper_printer.print_image
+data:
+  image_path: /config/www/receipt.png
+  dither: true
+```
+
+### 打印模板
+
+```yaml
+service: paper_printer.print_template
+data:
+  template: backlog.1
+  values:
+    lines: [买牛奶, 写作业, "19:00 跑步"]
+```
+
+标签模板（15 / 30 / 50mm）：
+
+```yaml
+service: paper_printer.print_template
+data:
+  template: label.3
+  label_height: 30
+  values:
+    text: 厨房收纳
+```
+
+### 打印二维码
+
+```yaml
+service: paper_printer.print_qr
+data:
+  data: "https://www.home-assistant.io"
+```
+
+### 走纸 / 刷新状态
+
+```yaml
+service: paper_printer.feed
+data:
+  units: 40
+```
+
+```yaml
+service: paper_printer.refresh
+data:
+  device_id: YOUR_DEVICE_ID
+```
+
+## 模板
+
+| family | 数量 | 说明 | 主要字段 |
+|---|---|---|---|
+| `backlog` | 31 | 待办清单 | `lines: []` |
+| `shortnote` | 30 | 便签 | `note: ""` |
+| `label` | 21 | 标签（外框 + 图标 + 文本） | `text`, `icon` |
+| `timetable` | 15 | 课表网格 | `cells: []` |
+
+模板 ID 形如 `backlog.1`、`shortnote.3`、`label.5`、`timetable.2`，
+字段定义见 `templates_index.json` 与各模板 JSON 的 `fields`。
+
+## 支持的机型
+
+以下 41 个机型为 BLE 可驱动（走 `51 78` 光栅协议）：
+
+```
+S5A S9A DY33A YMS-BT01 WJ-HOT-PRT RS9000 wts07 SeznikNeo CP01 JRX01 QDX01
+IprintIt XW001 XW003 JX001 M01 AN01 LY01 LY02 LY03 LY05 AI01 PR07 PR02 P10
+58P5 WL01 P5AI X5 X7 S101 S102 X1 X6 LP6 S01 PR30 PR35 LT01 M2 ZHHC
+```
+
+未识别机型回退 `384 dots / 200dpi / MTU 180 / 4ms`。
+
+**不支持**：经典蓝牙（RFCOMM/SPP）机型，如 LY10 / LY11 / JXM800 —— HA 蓝牙栈只做 BLE GATT。
+
+## 中文字体
+
+文本渲染使用系统字体。中文印成方块时：安装 `fonts-noto-cjk`，或在集成选项里把
+`font_path` 指向 TTF/TTC（如 `/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc`）。
+
+## 已知限制
+
+| 项 | 现状 | 影响 |
+|---|---|---|
+| 打印完成判定 | 无专用完成回包，用 `A3` 状态位 bit7 清零推断 | 返回成功可能早于出纸 |
+| 标签定位模式（AC/A6） | 已实现，默认不走 | 标签模板按图像模式打印 |
+| `BF` 行程压缩 | 已实现，默认关闭 | 仅影响速度 |
+| 300dpi / 宽幅 | 仅做宽度缩放 | 字号比例可能偏小 |
+| 真机验证 | **未验证**（无设备） | 上线前请先打印测试页 |
+
+## 验证
+
+- `python tests/run_tests.py`：CRC、全部常量帧、位序、RLE、二值化、跨包切帧、状态解码、97 套模板
+- `python tests/mock_transport_test.py`：分片与流控
+- `python tests/stub_import_check.py`：模块导入（HA 桩）
+
+## 隐私
+
+除你主动使用 `image_url` 下载图片外，集成不发起任何网络请求；不上传打印内容、不需要账号。

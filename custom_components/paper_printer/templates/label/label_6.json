@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "id": "label.6",
+  "name": "标签 · 样式6",
+  "family": "label",
+  "title_field": "标签",
+  "canvas": {
+    "unit": "dp",
+    "width": 360,
+    "width_mm": 48.0,
+    "dp_per_mm": 7.5,
+    "height": "fill_label",
+    "height_mm_options": [
+      15,
+      30,
+      50
+    ],
+    "height_dp_rule": "(h_mm - 4) * dp_per_mm",
+    "dpi": 203,
+    "print_width_px": 384
+  },
+  "source": {
+    "layout": "res/layout/label_compile_view6.xml",
+    "java": "com/printFragment/Label/activity/LabelCompile1Activity.java:initFramHeight",
+    "assets": [
+      "images/label_style_bg/label_style_bg5.png",
+      "images/label_icon/label_fruits_icon24.png"
+    ]
+  },
+  "blocks": [
+    {
+      "type": "image",
+      "src": "images/label_style_bg/label_style_bg5.png",
+      "w": "fill",
+      "h": "fill",
+      "natural": [
+        768,
+        240
+      ],
+      "z": 0
+    },
+    {
+      "type": "image",
+      "src": "images/label_icon/label_fruits_icon24.png",
+      "z": 1,
+      "box": {
+        "left": 15,
+        "y": "center",
+        "w": 54,
+        "h": 54
+      },
+      "role": "icon",
+      "icon_name": "label_fruits_icon24"
+    },
+    {
+      "type": "text",
+      "key": "text",
+      "z": 2,
+      "box": {
+        "left": 79,
+        "right": 20,
+        "top": 20,
+        "bottom": 20,
+        "width": "fill",
+        "valign": "center"
+      },
+      "style": {
+        "size": 45,
+        "size_unit": "sp",
+        "size_value_raw": "@dimen/dp_45",
+        "color": "#000000",
+        "align": "center",
+        "valign": "center"
+      },
+      "text_source": "fixed",
+      "text": "草莓"
+    },
+    {
+      "type": "text",
+      "key": "text1",
+      "z": 2,
+      "box": {
+        "left": 89,
+        "right": 20,
+        "top": 10,
+        "bottom": 10,
+        "width": "fill",
+        "valign": "center"
+      },
+      "style": {
+        "size": 38,
+        "size_unit": "sp",
+        "size_value_raw": "@dimen/dp_38",
+        "color": "#000000",
+        "align": "center",
+        "valign": "center"
+      },
+      "text_source": "fixed",
+      "text": "超甜"
+    }
+  ],
+  "fields": [
+    {
+      "key": "text",
+      "type": "text",
+      "label": "标签文字1",
+      "max_chars": 20,
+      "sample": "草莓"
+    },
+    {
+      "key": "text1",
+      "type": "text",
+      "label": "标签文字2",
+      "max_chars": 20,
+      "sample": "超甜"
+    },
+    {
+      "key": "icon",
+      "type": "icon",
+      "label": "图标",
+      "optional": true,
+      "default": "images/label_icon/label_fruits_icon24.png",
+      "catalog": "images/label_icon/"
+    }
+  ],
+  "layout_confidence": "low",
+  "print": {
+    "feed_mm": 0,
+    "height_px_rule": "(label_h_mm - 4) * 8",
+    "binarize": "format_K_threshold"
+  }
+}

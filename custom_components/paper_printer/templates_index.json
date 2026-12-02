@@ -1,0 +1,966 @@
+{
+  "schema_version": 1,
+  "generated_by": "analysis/tools/extract_templates.py",
+  "apk": {
+    "file": "base.apk",
+    "package": "com.frogtosea.paper_printer",
+    "versionName": "4.1.7.14"
+  },
+  "canvas_reference": {
+    "width_dp": 360,
+    "print_width_px": 384,
+    "dpi": 203,
+    "scale_rule": "print_px = dp * print_width_px / 360"
+  },
+  "counts": {
+    "backlog": 134,
+    "label_icon": 362,
+    "label_bg": 2,
+    "label_style": 21,
+    "label_style_bg": 18,
+    "shortnote": 30,
+    "timetable": 16,
+    "background": 11,
+    "imglist": 52,
+    "pdfmodel": 3
+  },
+  "families": {
+    "backlog": {
+      "count": 31,
+      "dir": "templates/backlog"
+    },
+    "shortnote": {
+      "count": 30,
+      "dir": "templates/shortnote"
+    },
+    "timetable": {
+      "count": 15,
+      "dir": "templates/timetable"
+    },
+    "label": {
+      "count": 21,
+      "dir": "templates/label"
+    }
+  },
+  "templates": [
+    {
+      "id": "backlog.1",
+      "family": "backlog",
+      "name": "待办清单 · 样式1",
+      "path": "templates/backlog/backlog_1.json",
+      "assets": [
+        "images/backlog/backlog_btm1.png",
+        "images/backlog/backlog_top1.png"
+      ]
+    },
+    {
+      "id": "backlog.2",
+      "family": "backlog",
+      "name": "待办清单 · 样式2",
+      "path": "templates/backlog/backlog_2.json",
+      "assets": [
+        "images/backlog/backlog_btm2.png",
+        "images/backlog/backlog_top2.png"
+      ]
+    },
+    {
+      "id": "backlog.3",
+      "family": "backlog",
+      "name": "待办清单 · 样式3",
+      "path": "templates/backlog/backlog_3.json",
+      "assets": [
+        "images/backlog/backlog_btm3.png",
+        "images/backlog/backlog_top3.png"
+      ]
+    },
+    {
+      "id": "backlog.4",
+      "family": "backlog",
+      "name": "待办清单 · 样式4",
+      "path": "templates/backlog/backlog_4.json",
+      "assets": [
+        "images/backlog/backlog_btm4.png",
+        "images/backlog/backlog_top4.png"
+      ]
+    },
+    {
+      "id": "backlog.5",
+      "family": "backlog",
+      "name": "待办清单 · 样式5",
+      "path": "templates/backlog/backlog_5.json",
+      "assets": [
+        "images/backlog/backlog_btm5.png",
+        "images/backlog/backlog_top5.png"
+      ]
+    },
+    {
+      "id": "backlog.6",
+      "family": "backlog",
+      "name": "待办清单 · 样式6",
+      "path": "templates/backlog/backlog_6.json",
+      "assets": [
+        "images/backlog/backlog_btm6.png",
+        "images/backlog/backlog_top6.png"
+      ]
+    },
+    {
+      "id": "backlog.7",
+      "family": "backlog",
+      "name": "待办清单 · 样式7",
+      "path": "templates/backlog/backlog_7.json",
+      "assets": [
+        "images/backlog/backlog_btm7.png",
+        "images/backlog/backlog_top7.png"
+      ]
+    },
+    {
+      "id": "backlog.8",
+      "family": "backlog",
+      "name": "待办清单 · 样式8",
+      "path": "templates/backlog/backlog_8.json",
+      "assets": [
+        "images/backlog/backlog_btm8.png",
+        "images/backlog/backlog_top8.png"
+      ]
+    },
+    {
+      "id": "backlog.9",
+      "family": "backlog",
+      "name": "待办清单 · 样式9",
+      "path": "templates/backlog/backlog_9.json",
+      "assets": [
+        "images/backlog/backlog_btm9.png",
+        "images/backlog/backlog_top9.png"
+      ]
+    },
+    {
+      "id": "backlog.10",
+      "family": "backlog",
+      "name": "待办清单 · 样式10",
+      "path": "templates/backlog/backlog_10.json",
+      "assets": [
+        "images/backlog/backlog_btm10.png",
+        "images/backlog/backlog_top10.png"
+      ]
+    },
+    {
+      "id": "backlog.11",
+      "family": "backlog",
+      "name": "待办清单 · 样式11",
+      "path": "templates/backlog/backlog_11.json",
+      "assets": [
+        "images/backlog/backlog_btm11.png",
+        "images/backlog/backlog_top11.png"
+      ]
+    },
+    {
+      "id": "backlog.12",
+      "family": "backlog",
+      "name": "待办清单 · 样式12",
+      "path": "templates/backlog/backlog_12.json",
+      "assets": [
+        "images/backlog/backlog_btm12.png",
+        "images/backlog/backlog_top12.png"
+      ]
+    },
+    {
+      "id": "backlog.13",
+      "family": "backlog",
+      "name": "待办清单 · 样式13",
+      "path": "templates/backlog/backlog_13.json",
+      "assets": [
+        "images/backlog/backlog_btm13.png",
+        "images/backlog/backlog_top13.png"
+      ]
+    },
+    {
+      "id": "backlog.14",
+      "family": "backlog",
+      "name": "待办清单 · 样式14",
+      "path": "templates/backlog/backlog_14.json",
+      "assets": [
+        "images/backlog/backlog_btm15.png",
+        "images/backlog/backlog_top15.png"
+      ]
+    },
+    {
+      "id": "backlog.15",
+      "family": "backlog",
+      "name": "待办清单 · 样式15",
+      "path": "templates/backlog/backlog_15.json",
+      "assets": [
+        "images/backlog/backlog_btm16.png",
+        "images/backlog/backlog_top16.png"
+      ]
+    },
+    {
+      "id": "backlog.16",
+      "family": "backlog",
+      "name": "待办清单 · 样式16",
+      "path": "templates/backlog/backlog_16.json",
+      "assets": [
+        "images/backlog/backlog_btm17.png",
+        "images/backlog/backlog_top17.png"
+      ]
+    },
+    {
+      "id": "backlog.17",
+      "family": "backlog",
+      "name": "待办清单 · 样式17",
+      "path": "templates/backlog/backlog_17.json",
+      "assets": [
+        "images/backlog/backlog_btm18.png",
+        "images/backlog/backlog_top18.png"
+      ]
+    },
+    {
+      "id": "backlog.18",
+      "family": "backlog",
+      "name": "待办清单 · 样式18",
+      "path": "templates/backlog/backlog_18.json",
+      "assets": [
+        "images/backlog/backlog_btm19.png",
+        "images/backlog/backlog_top19.png"
+      ]
+    },
+    {
+      "id": "backlog.19",
+      "family": "backlog",
+      "name": "待办清单 · 样式19",
+      "path": "templates/backlog/backlog_19.json",
+      "assets": [
+        "images/backlog/backlog_btm20.png",
+        "images/backlog/backlog_top20.png"
+      ]
+    },
+    {
+      "id": "backlog.20",
+      "family": "backlog",
+      "name": "待办清单 · 样式20",
+      "path": "templates/backlog/backlog_20.json",
+      "assets": [
+        "images/backlog/backlog_btm21.png",
+        "images/backlog/backlog_top21.png"
+      ]
+    },
+    {
+      "id": "backlog.21",
+      "family": "backlog",
+      "name": "待办清单 · 样式21",
+      "path": "templates/backlog/backlog_21.json",
+      "assets": [
+        "images/backlog/backlog_btm22.png",
+        "images/backlog/backlog_top22.png"
+      ]
+    },
+    {
+      "id": "backlog.22",
+      "family": "backlog",
+      "name": "待办清单 · 样式22",
+      "path": "templates/backlog/backlog_22.json",
+      "assets": [
+        "images/backlog/backlog_btm23.png",
+        "images/backlog/backlog_top23.png"
+      ]
+    },
+    {
+      "id": "backlog.23",
+      "family": "backlog",
+      "name": "待办清单 · 样式23",
+      "path": "templates/backlog/backlog_23.json",
+      "assets": [
+        "images/backlog/backlog_btm24.png",
+        "images/backlog/backlog_top24.png"
+      ]
+    },
+    {
+      "id": "backlog.24",
+      "family": "backlog",
+      "name": "待办清单 · 样式24",
+      "path": "templates/backlog/backlog_24.json",
+      "assets": [
+        "images/backlog/backlog_btm25.png",
+        "images/backlog/backlog_top25.png"
+      ]
+    },
+    {
+      "id": "backlog.25",
+      "family": "backlog",
+      "name": "待办清单 · 样式25",
+      "path": "templates/backlog/backlog_25.json",
+      "assets": [
+        "images/backlog/backlog_btm26.png",
+        "images/backlog/backlog_top26.png"
+      ]
+    },
+    {
+      "id": "backlog.26",
+      "family": "backlog",
+      "name": "待办清单 · 样式26",
+      "path": "templates/backlog/backlog_26.json",
+      "assets": [
+        "images/backlog/backlog_btm27.png",
+        "images/backlog/backlog_top27.png"
+      ]
+    },
+    {
+      "id": "backlog.27",
+      "family": "backlog",
+      "name": "待办清单 · 样式27",
+      "path": "templates/backlog/backlog_27.json",
+      "assets": [
+        "images/backlog/backlog_btm28.png",
+        "images/backlog/backlog_top28.png"
+      ]
+    },
+    {
+      "id": "backlog.28",
+      "family": "backlog",
+      "name": "待办清单 · 样式28",
+      "path": "templates/backlog/backlog_28.json",
+      "assets": [
+        "images/backlog/backlog_btm29.png",
+        "images/backlog/backlog_top29.png"
+      ]
+    },
+    {
+      "id": "backlog.29",
+      "family": "backlog",
+      "name": "待办清单 · 样式29",
+      "path": "templates/backlog/backlog_29.json",
+      "assets": [
+        "images/backlog/backlog_btm30.png",
+        "images/backlog/backlog_top30.png"
+      ]
+    },
+    {
+      "id": "backlog.30",
+      "family": "backlog",
+      "name": "待办清单 · 样式30",
+      "path": "templates/backlog/backlog_30.json",
+      "assets": [
+        "images/backlog/backlog_btm31.png",
+        "images/backlog/backlog_top31.png"
+      ]
+    },
+    {
+      "id": "backlog.31",
+      "family": "backlog",
+      "name": "待办清单 · 样式31",
+      "path": "templates/backlog/backlog_31.json",
+      "assets": [
+        "images/backlog/backlog_btm32.png",
+        "images/backlog/backlog_top32.png"
+      ]
+    },
+    {
+      "id": "shortnote.1",
+      "family": "shortnote",
+      "name": "便利贴 · 样式1",
+      "path": "templates/shortnote/shortnote_1.json",
+      "assets": [
+        "images/shortnote/shortnote1.png"
+      ]
+    },
+    {
+      "id": "shortnote.2",
+      "family": "shortnote",
+      "name": "便利贴 · 样式2",
+      "path": "templates/shortnote/shortnote_2.json",
+      "assets": [
+        "images/shortnote/shortnote2.png"
+      ]
+    },
+    {
+      "id": "shortnote.3",
+      "family": "shortnote",
+      "name": "便利贴 · 样式3",
+      "path": "templates/shortnote/shortnote_3.json",
+      "assets": [
+        "images/shortnote/shortnote3.png"
+      ]
+    },
+    {
+      "id": "shortnote.4",
+      "family": "shortnote",
+      "name": "便利贴 · 样式4",
+      "path": "templates/shortnote/shortnote_4.json",
+      "assets": [
+        "images/shortnote/shortnote4.png"
+      ]
+    },
+    {
+      "id": "shortnote.5",
+      "family": "shortnote",
+      "name": "便利贴 · 样式5",
+      "path": "templates/shortnote/shortnote_5.json",
+      "assets": [
+        "images/shortnote/shortnote5.png"
+      ]
+    },
+    {
+      "id": "shortnote.6",
+      "family": "shortnote",
+      "name": "便利贴 · 样式6",
+      "path": "templates/shortnote/shortnote_6.json",
+      "assets": [
+        "images/shortnote/shortnote6.png"
+      ]
+    },
+    {
+      "id": "shortnote.7",
+      "family": "shortnote",
+      "name": "便利贴 · 样式7",
+      "path": "templates/shortnote/shortnote_7.json",
+      "assets": [
+        "images/shortnote/shortnote7.png"
+      ]
+    },
+    {
+      "id": "shortnote.8",
+      "family": "shortnote",
+      "name": "便利贴 · 样式8",
+      "path": "templates/shortnote/shortnote_8.json",
+      "assets": [
+        "images/shortnote/shortnote8.png"
+      ]
+    },
+    {
+      "id": "shortnote.9",
+      "family": "shortnote",
+      "name": "便利贴 · 样式9",
+      "path": "templates/shortnote/shortnote_9.json",
+      "assets": [
+        "images/shortnote/shortnote9.png"
+      ]
+    },
+    {
+      "id": "shortnote.10",
+      "family": "shortnote",
+      "name": "便利贴 · 样式10",
+      "path": "templates/shortnote/shortnote_10.json",
+      "assets": [
+        "images/shortnote/shortnote10.png"
+      ]
+    },
+    {
+      "id": "shortnote.11",
+      "family": "shortnote",
+      "name": "便利贴 · 样式11",
+      "path": "templates/shortnote/shortnote_11.json",
+      "assets": [
+        "images/shortnote/shortnote11.png"
+      ]
+    },
+    {
+      "id": "shortnote.12",
+      "family": "shortnote",
+      "name": "便利贴 · 样式12",
+      "path": "templates/shortnote/shortnote_12.json",
+      "assets": [
+        "images/shortnote/shortnote12.png"
+      ]
+    },
+    {
+      "id": "shortnote.13",
+      "family": "shortnote",
+      "name": "便利贴 · 样式13",
+      "path": "templates/shortnote/shortnote_13.json",
+      "assets": [
+        "images/shortnote/shortnote13.png"
+      ]
+    },
+    {
+      "id": "shortnote.14",
+      "family": "shortnote",
+      "name": "便利贴 · 样式14",
+      "path": "templates/shortnote/shortnote_14.json",
+      "assets": [
+        "images/shortnote/shortnote14.png"
+      ]
+    },
+    {
+      "id": "shortnote.15",
+      "family": "shortnote",
+      "name": "便利贴 · 样式15",
+      "path": "templates/shortnote/shortnote_15.json",
+      "assets": [
+        "images/shortnote/shortnote15.png"
+      ]
+    },
+    {
+      "id": "shortnote.16",
+      "family": "shortnote",
+      "name": "便利贴 · 样式16",
+      "path": "templates/shortnote/shortnote_16.json",
+      "assets": [
+        "images/shortnote/shortnote16.png"
+      ]
+    },
+    {
+      "id": "shortnote.17",
+      "family": "shortnote",
+      "name": "便利贴 · 样式17",
+      "path": "templates/shortnote/shortnote_17.json",
+      "assets": [
+        "images/shortnote/shortnote17.png"
+      ]
+    },
+    {
+      "id": "shortnote.18",
+      "family": "shortnote",
+      "name": "便利贴 · 样式18",
+      "path": "templates/shortnote/shortnote_18.json",
+      "assets": [
+        "images/shortnote/shortnote18.png"
+      ]
+    },
+    {
+      "id": "shortnote.19",
+      "family": "shortnote",
+      "name": "便利贴 · 样式19",
+      "path": "templates/shortnote/shortnote_19.json",
+      "assets": [
+        "images/shortnote/shortnote19.png"
+      ]
+    },
+    {
+      "id": "shortnote.20",
+      "family": "shortnote",
+      "name": "便利贴 · 样式20",
+      "path": "templates/shortnote/shortnote_20.json",
+      "assets": [
+        "images/shortnote/shortnote20.png"
+      ]
+    },
+    {
+      "id": "shortnote.21",
+      "family": "shortnote",
+      "name": "便利贴 · 样式21",
+      "path": "templates/shortnote/shortnote_21.json",
+      "assets": [
+        "images/shortnote/shortnote21.png"
+      ]
+    },
+    {
+      "id": "shortnote.22",
+      "family": "shortnote",
+      "name": "便利贴 · 样式22",
+      "path": "templates/shortnote/shortnote_22.json",
+      "assets": [
+        "images/shortnote/shortnote22.png"
+      ]
+    },
+    {
+      "id": "shortnote.23",
+      "family": "shortnote",
+      "name": "便利贴 · 样式23",
+      "path": "templates/shortnote/shortnote_23.json",
+      "assets": [
+        "images/shortnote/shortnote23.png"
+      ]
+    },
+    {
+      "id": "shortnote.24",
+      "family": "shortnote",
+      "name": "便利贴 · 样式24",
+      "path": "templates/shortnote/shortnote_24.json",
+      "assets": [
+        "images/shortnote/shortnote24.png"
+      ]
+    },
+    {
+      "id": "shortnote.25",
+      "family": "shortnote",
+      "name": "便利贴 · 样式25",
+      "path": "templates/shortnote/shortnote_25.json",
+      "assets": [
+        "images/shortnote/shortnote25.png"
+      ]
+    },
+    {
+      "id": "shortnote.26",
+      "family": "shortnote",
+      "name": "便利贴 · 样式26",
+      "path": "templates/shortnote/shortnote_26.json",
+      "assets": [
+        "images/shortnote/shortnote26.png"
+      ]
+    },
+    {
+      "id": "shortnote.27",
+      "family": "shortnote",
+      "name": "便利贴 · 样式27",
+      "path": "templates/shortnote/shortnote_27.json",
+      "assets": [
+        "images/shortnote/shortnote27.png"
+      ]
+    },
+    {
+      "id": "shortnote.28",
+      "family": "shortnote",
+      "name": "便利贴 · 样式28",
+      "path": "templates/shortnote/shortnote_28.json",
+      "assets": [
+        "images/shortnote/shortnote28.png"
+      ]
+    },
+    {
+      "id": "shortnote.29",
+      "family": "shortnote",
+      "name": "便利贴 · 样式29",
+      "path": "templates/shortnote/shortnote_29.json",
+      "assets": [
+        "images/shortnote/shortnote29.png"
+      ]
+    },
+    {
+      "id": "shortnote.30",
+      "family": "shortnote",
+      "name": "便利贴 · 样式30",
+      "path": "templates/shortnote/shortnote_30.json",
+      "assets": [
+        "images/shortnote/shortnote30.png"
+      ]
+    },
+    {
+      "id": "timetable.1",
+      "family": "timetable",
+      "name": "课程表 · 样式1",
+      "path": "templates/timetable/timetable_1.json",
+      "assets": [
+        "images/timetable/timetable1.png"
+      ]
+    },
+    {
+      "id": "timetable.2",
+      "family": "timetable",
+      "name": "课程表 · 样式2",
+      "path": "templates/timetable/timetable_2.json",
+      "assets": [
+        "images/timetable/timetable2.png"
+      ]
+    },
+    {
+      "id": "timetable.3",
+      "family": "timetable",
+      "name": "课程表 · 样式3",
+      "path": "templates/timetable/timetable_3.json",
+      "assets": [
+        "images/timetable/timetable3.png"
+      ]
+    },
+    {
+      "id": "timetable.4",
+      "family": "timetable",
+      "name": "课程表 · 样式4",
+      "path": "templates/timetable/timetable_4.json",
+      "assets": [
+        "images/timetable/timetable4.png"
+      ]
+    },
+    {
+      "id": "timetable.5",
+      "family": "timetable",
+      "name": "课程表 · 样式5",
+      "path": "templates/timetable/timetable_5.json",
+      "assets": [
+        "images/timetable/timetable5.png"
+      ]
+    },
+    {
+      "id": "timetable.6",
+      "family": "timetable",
+      "name": "课程表 · 样式6",
+      "path": "templates/timetable/timetable_6.json",
+      "assets": [
+        "images/timetable/timetable6.png"
+      ]
+    },
+    {
+      "id": "timetable.7",
+      "family": "timetable",
+      "name": "课程表 · 样式7",
+      "path": "templates/timetable/timetable_7.json",
+      "assets": [
+        "images/timetable/timetable7.png"
+      ]
+    },
+    {
+      "id": "timetable.8",
+      "family": "timetable",
+      "name": "课程表 · 样式8",
+      "path": "templates/timetable/timetable_8.json",
+      "assets": [
+        "images/timetable/timetable8.png"
+      ]
+    },
+    {
+      "id": "timetable.9",
+      "family": "timetable",
+      "name": "课程表 · 样式9",
+      "path": "templates/timetable/timetable_9.json",
+      "assets": [
+        "images/timetable/timetable9.png"
+      ]
+    },
+    {
+      "id": "timetable.10",
+      "family": "timetable",
+      "name": "课程表 · 样式10",
+      "path": "templates/timetable/timetable_10.json",
+      "assets": [
+        "images/timetable/timetable10.png"
+      ]
+    },
+    {
+      "id": "timetable.11",
+      "family": "timetable",
+      "name": "课程表 · 样式11",
+      "path": "templates/timetable/timetable_11.json",
+      "assets": [
+        "images/timetable/timetable11.png"
+      ]
+    },
+    {
+      "id": "timetable.12",
+      "family": "timetable",
+      "name": "课程表 · 样式12",
+      "path": "templates/timetable/timetable_12.json",
+      "assets": [
+        "images/timetable/timetable12.png"
+      ]
+    },
+    {
+      "id": "timetable.13",
+      "family": "timetable",
+      "name": "课程表 · 样式13",
+      "path": "templates/timetable/timetable_13.json",
+      "assets": [
+        "images/timetable/timetable13.png"
+      ]
+    },
+    {
+      "id": "timetable.14",
+      "family": "timetable",
+      "name": "课程表 · 样式14",
+      "path": "templates/timetable/timetable_14.json",
+      "assets": [
+        "images/timetable/timetable14.png"
+      ]
+    },
+    {
+      "id": "timetable.15",
+      "family": "timetable",
+      "name": "课程表 · 样式15",
+      "path": "templates/timetable/timetable_15.json",
+      "assets": [
+        "images/timetable/timetable15.png"
+      ]
+    },
+    {
+      "id": "label.1",
+      "family": "label",
+      "name": "标签 · 样式1",
+      "path": "templates/label/label_1.json",
+      "assets": [
+        "images/label_style_bg/label_style_bg1.png",
+        "images/label_icon/label_study_icon33.png"
+      ]
+    },
+    {
+      "id": "label.2",
+      "family": "label",
+      "name": "标签 · 样式2",
+      "path": "templates/label/label_2.json",
+      "assets": [
+        "images/label_style_bg/label_style_bg2.png",
+        "images/label_icon/label_study_icon2.png"
+      ]
+    },
+    {
+      "id": "label.3",
+      "family": "label",
+      "name": "标签 · 样式3",
+      "path": "templates/label/label_3.json",
+      "assets": [
+        "images/label_style_bg/label_style_bg3.png",
+        "images/label_icon/label_study_icon34.png"
+      ]
+    },
+    {
+      "id": "label.4",
+      "family": "label",
+      "name": "标签 · 样式4",
+      "path": "templates/label/label_4.json",
+      "assets": [
+        "images/label_style_bg/label_style_bg3.png"
+      ]
+    },
+    {
+      "id": "label.5",
+      "family": "label",
+      "name": "标签 · 样式5",
+      "path": "templates/label/label_5.json",
+      "assets": [
+        "images/label_style_bg/label_style_bg4.png"
+      ]
+    },
+    {
+      "id": "label.6",
+      "family": "label",
+      "name": "标签 · 样式6",
+      "path": "templates/label/label_6.json",
+      "assets": [
+        "images/label_style_bg/label_style_bg5.png",
+        "images/label_icon/label_fruits_icon24.png"
+      ]
+    },
+    {
+      "id": "label.7",
+      "family": "label",
+      "name": "标签 · 样式7",
+      "path": "templates/label/label_7.json",
+      "assets": [
+        "images/label_style_bg/label_style_bg6.png",
+        "images/label_icon/label_figure_icon39.png"
+      ]
+    },
+    {
+      "id": "label.8",
+      "family": "label",
+      "name": "标签 · 样式8",
+      "path": "templates/label/label_8.json",
+      "assets": [
+        "images/label_style_bg/label_style_bg7.png",
+        "images/label_icon/label_figure_icon39.png"
+      ]
+    },
+    {
+      "id": "label.9",
+      "family": "label",
+      "name": "标签 · 样式9",
+      "path": "templates/label/label_9.json",
+      "assets": [
+        "images/label_style_bg/label_style_bg8.png"
+      ]
+    },
+    {
+      "id": "label.10",
+      "family": "label",
+      "name": "标签 · 样式10",
+      "path": "templates/label/label_10.json",
+      "assets": [
+        "images/label_style_bg/label_style_bg9.png",
+        "images/label_icon/label_work_icon26.png"
+      ]
+    },
+    {
+      "id": "label.11",
+      "family": "label",
+      "name": "标签 · 样式11",
+      "path": "templates/label/label_11.json",
+      "assets": [
+        "images/label_style_bg/label_style_bg3.png"
+      ]
+    },
+    {
+      "id": "label.12",
+      "family": "label",
+      "name": "标签 · 样式12",
+      "path": "templates/label/label_12.json",
+      "assets": [
+        "images/label_style_bg/label_style_bg10.png"
+      ]
+    },
+    {
+      "id": "label.13",
+      "family": "label",
+      "name": "标签 · 样式13",
+      "path": "templates/label/label_13.json",
+      "assets": [
+        "images/label_style_bg/label_style_bg11.png",
+        "images/label_icon/label_furniture_icon60.png"
+      ]
+    },
+    {
+      "id": "label.14",
+      "family": "label",
+      "name": "标签 · 样式14",
+      "path": "templates/label/label_14.json",
+      "assets": [
+        "images/label_style_bg/label_style_bg12.png",
+        "images/label_icon/image_text_label6_7.png"
+      ]
+    },
+    {
+      "id": "label.15",
+      "family": "label",
+      "name": "标签 · 样式15",
+      "path": "templates/label/label_15.json",
+      "assets": [
+        "images/label_style_bg/label_style_bg13.png",
+        "images/label_icon/label_furniture_icon61.png"
+      ]
+    },
+    {
+      "id": "label.16",
+      "family": "label",
+      "name": "标签 · 样式16",
+      "path": "templates/label/label_16.json",
+      "assets": [
+        "images/label_style_bg/label_style_bg14.png"
+      ]
+    },
+    {
+      "id": "label.17",
+      "family": "label",
+      "name": "标签 · 样式17",
+      "path": "templates/label/label_17.json",
+      "assets": [
+        "images/label_style_bg/label_style_bg5.png",
+        "images/label_icon/label_fruits_icon1.png"
+      ]
+    },
+    {
+      "id": "label.18",
+      "family": "label",
+      "name": "标签 · 样式18",
+      "path": "templates/label/label_18.json",
+      "assets": [
+        "images/label_style_bg/label_style_bg15.png",
+        "images/label_icon/label_food_icon4.png"
+      ]
+    },
+    {
+      "id": "label.19",
+      "family": "label",
+      "name": "标签 · 样式19",
+      "path": "templates/label/label_19.json",
+      "assets": [
+        "images/label_style_bg/label_style_bg16.png",
+        "images/label_icon/label_epidemic_icon1.png"
+      ]
+    },
+    {
+      "id": "label.20",
+      "family": "label",
+      "name": "标签 · 样式20",
+      "path": "templates/label/label_20.json",
+      "assets": [
+        "images/label_style_bg/label_style_bg17.png",
+        "images/label_icon/label_furniture_icon20.png"
+      ]
+    },
+    {
+      "id": "label.21",
+      "family": "label",
+      "name": "标签 · 样式21",
+      "path": "templates/label/label_21.json",
+      "assets": [
+        "images/label_style_bg/label_style_bg18.png",
+        "images/label_icon/label_weather_icon25.png"
+      ]
+    }
+  ]
+}

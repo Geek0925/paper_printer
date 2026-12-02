@@ -1,0 +1,136 @@
+{
+  "title": "Paper Printer",
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Add thermal printer",
+        "description": "Enter the printer's Bluetooth MAC address. Only BLE models are supported; classic Bluetooth (SPP) models cannot be driven by Home Assistant.",
+        "data": {
+          "address": "Bluetooth address (AA:BB:CC:DD:EE:FF)",
+          "name": "Name",
+          "model": "Model",
+          "paper_width": "Print width (dots)",
+          "quality": "Print density 1-5",
+          "test_connection": "Test connection before adding"
+        }
+      },
+      "bluetooth_confirm": {
+        "title": "Discovered printer",
+        "description": "Found {name} ({address}), detected model {model}, print width {width} dots.",
+        "data": {
+          "name": "Name"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Connection failed. Make sure the printer is on, in range and not held by the phone app. You can disable the connection test to add it anyway.",
+      "invalid_address": "Invalid Bluetooth address, expected AA:BB:CC:DD:EE:FF"
+    },
+    "abort": {
+      "already_configured": "This printer is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Printer options",
+        "data": {
+          "quality": "Print density 1-5",
+          "energy": "Energy (0 = auto, higher = darker)",
+          "paper_width": "Print width (dots)",
+          "label_height": "Label height (mm)",
+          "font_path": "Font file path (empty = auto detect)",
+          "chunk_size": "BLE chunk size (0 = auto)",
+          "default_template": "Default template"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "battery": {
+        "name": "Battery"
+      },
+      "status": {
+        "name": "Status",
+        "state": {
+          "idle": "Idle",
+          "printing": "Printing",
+          "offline": "Offline",
+          "no_paper": "No paper",
+          "cover_open": "Cover open",
+          "too_hot": "Overheated",
+          "low_battery": "Low battery"
+        }
+      }
+    },
+    "button": {
+      "test_print": {
+        "name": "Test print"
+      }
+    }
+  },
+  "services": {
+    "print_text": {
+      "name": "Print text",
+      "description": "Render text to a bitmap and print it.",
+      "fields": {
+        "device_id": { "name": "Printer", "description": "Target printer device." },
+        "text": { "name": "Text", "description": "Text to print, newlines supported." },
+        "font_size": { "name": "Font size", "description": "Pixel font size, default 24." },
+        "align": { "name": "Alignment", "description": "left / center / right." },
+        "mode": { "name": "Mode", "description": "auto / text / image / label." },
+        "timeout": { "name": "Timeout (s)" }
+      }
+    },
+    "print_image": {
+      "name": "Print image",
+      "description": "Print a local image path or URL, automatically binarized.",
+      "fields": {
+        "device_id": { "name": "Printer" },
+        "image_path": { "name": "Local path", "description": "Path readable by Home Assistant." },
+        "image_url": { "name": "Image URL" },
+        "dither": { "name": "Dither", "description": "Floyd-Steinberg dithering, better for photos." },
+        "max_height": { "name": "Max height (dots)" },
+        "timeout": { "name": "Timeout (s)" }
+      }
+    },
+    "print_template": {
+      "name": "Print template",
+      "description": "Print a bundled template (note / todo / timetable / label).",
+      "fields": {
+        "device_id": { "name": "Printer" },
+        "template": { "name": "Template ID", "description": "e.g. backlog.1, shortnote.3, label.5, timetable.1." },
+        "values": { "name": "Values", "description": "Field values, e.g. {\"lines\": [\"milk\", \"homework\"]}." },
+        "label_height": { "name": "Label height (mm)", "description": "Label templates only: 15/30/50." },
+        "timeout": { "name": "Timeout (s)" }
+      }
+    },
+    "print_qr": {
+      "name": "Print QR code",
+      "description": "Generate and print a QR code.",
+      "fields": {
+        "device_id": { "name": "Printer" },
+        "data": { "name": "Content" },
+        "scale": { "name": "Scale" },
+        "timeout": { "name": "Timeout (s)" }
+      }
+    },
+    "feed": {
+      "name": "Feed paper",
+      "description": "Feed paper without printing.",
+      "fields": {
+        "device_id": { "name": "Printer" },
+        "units": { "name": "Units", "description": "Default 25." }
+      }
+    },
+    "refresh": {
+      "name": "Refresh status",
+      "description": "Read battery and status bits.",
+      "fields": {
+        "device_id": { "name": "Printer" }
+      }
+    }
+  }
+}

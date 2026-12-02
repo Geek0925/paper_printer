@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "id": "timetable.3",
+  "name": "课程表 · 样式3",
+  "family": "timetable",
+  "title_field": "课程表",
+  "canvas": {
+    "unit": "dp",
+    "width": 360,
+    "height": "aspect",
+    "dpi": 203,
+    "print_width_px": 384
+  },
+  "source": {
+    "layout": "res/layout/timetable_view3.xml",
+    "item_layout": "res/layout/timetable_item.xml",
+    "java": "com/Timetable/View/TimetableView1.java",
+    "assets": [
+      "images/timetable/timetable3.png"
+    ]
+  },
+  "blocks": [
+    {
+      "type": "image",
+      "src": "images/timetable/timetable3.png",
+      "w": "fill",
+      "h": "aspect",
+      "natural": [
+        690,
+        500
+      ],
+      "z": 0
+    },
+    {
+      "type": "text_grid",
+      "key": "cells",
+      "z": 1,
+      "box": {
+        "left": 0,
+        "top": 36,
+        "right": 0,
+        "bottom": 0
+      },
+      "cell": {
+        "w": 58,
+        "h": 25
+      },
+      "style": {
+        "size": 12,
+        "size_unit": "sp",
+        "color": "#000000",
+        "align": "center"
+      }
+    }
+  ],
+  "fields": [
+    {
+      "key": "cells",
+      "type": "text_grid",
+      "label": "课程格",
+      "cols": 7,
+      "rows": 7,
+      "sample": [
+        "语文",
+        "数学",
+        "英语",
+        "物理",
+        "化学",
+        "生物",
+        "体育"
+      ]
+    }
+  ],
+  "print": {
+    "feed_mm": 3,
+    "binarize": "format_K_threshold"
+  }
+}

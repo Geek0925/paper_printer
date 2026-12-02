@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "id": "label.4",
+  "name": "标签 · 样式4",
+  "family": "label",
+  "title_field": "标签",
+  "canvas": {
+    "unit": "dp",
+    "width": 360,
+    "width_mm": 48.0,
+    "dp_per_mm": 7.5,
+    "height": "fill_label",
+    "height_mm_options": [
+      15,
+      30,
+      50
+    ],
+    "height_dp_rule": "(h_mm - 4) * dp_per_mm",
+    "dpi": 203,
+    "print_width_px": 384
+  },
+  "source": {
+    "layout": "res/layout/label_compile_view4.xml",
+    "java": "com/printFragment/Label/activity/LabelCompile1Activity.java:initFramHeight",
+    "assets": [
+      "images/label_style_bg/label_style_bg3.png"
+    ]
+  },
+  "blocks": [
+    {
+      "type": "image",
+      "src": "images/label_style_bg/label_style_bg3.png",
+      "w": "fill",
+      "h": "fill",
+      "natural": [
+        768,
+        240
+      ],
+      "z": 0
+    },
+    {
+      "type": "text",
+      "key": "text",
+      "z": 2,
+      "box": {
+        "left": 20,
+        "right": 20,
+        "top": 20,
+        "bottom": 20,
+        "width": "fill",
+        "valign": "center"
+      },
+      "style": {
+        "size": 50,
+        "size_unit": "sp",
+        "size_value_raw": "@dimen/dp_50",
+        "color": "#000000",
+        "align": "center",
+        "valign": "center"
+      },
+      "text_source": "fixed",
+      "text": "化学"
+    },
+    {
+      "type": "text",
+      "key": "text1",
+      "z": 2,
+      "box": {
+        "left": 20,
+        "right": 20,
+        "top": 10,
+        "bottom": 10,
+        "width": "fill",
+        "valign": "center"
+      },
+      "style": {
+        "size": 50,
+        "size_unit": "sp",
+        "size_value_raw": "@dimen/dp_50",
+        "color": "#000000",
+        "align": "center",
+        "valign": "center"
+      },
+      "text_source": "fixed",
+      "text": "公式"
+    }
+  ],
+  "fields": [
+    {
+      "key": "text",
+      "type": "text",
+      "label": "标签文字1",
+      "max_chars": 20,
+      "sample": "化学"
+    },
+    {
+      "key": "text1",
+      "type": "text",
+      "label": "标签文字2",
+      "max_chars": 20,
+      "sample": "公式"
+    }
+  ],
+  "layout_confidence": "low",
+  "print": {
+    "feed_mm": 0,
+    "height_px_rule": "(label_h_mm - 4) * 8",
+    "binarize": "format_K_threshold"
+  }
+}

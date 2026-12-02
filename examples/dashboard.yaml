@@ -1,0 +1,77 @@
+# 示例：打印机控制面板（Lovelace）
+# 用法：复制到仪表盘原始配置，或作为「手动卡片」逐张添加。
+
+title: 热敏打印机
+views:
+  - title: 打印机
+    path: printer
+    cards:
+      - type: entities
+        title: 打印机状态
+        entities:
+          - entity: sensor.paper_printer_battery
+          - entity: sensor.paper_printer_status
+          - entity: button.paper_printer_test_print
+
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+          - type: button
+            name: 打印今日待办
+            icon: mdi:format-list-checks
+            tap_action:
+              action: call-service
+              service: paper_printer.print_template
+              target:
+                device_id: YOUR_DEVICE_ID
+              data:
+                template: backlog.1
+                values:
+                  lines:
+                    - 买牛奶
+                    - 写作业
+                    - "19:00 跑步"
+
+          - type: button
+            name: 打印空白便签
+            icon: mdi:note-outline
+            tap_action:
+              action: call-service
+              service: paper_printer.print_template
+              target:
+                device_id: YOUR_DEVICE_ID
+              data:
+                template: shortnote.1
+                values:
+                  note: ""
+
+          - type: button
+            name: 打印收纳标签
+            icon: mdi:tag-outline
+            tap_action:
+              action: call-service
+              service: paper_printer.print_template
+              target:
+                device_id: YOUR_DEVICE_ID
+              data:
+                template: label.3
+                label_height: 30
+                values:
+                  text: 厨房用品
+
+          - type: button
+            name: 打印二维码
+            icon: mdi:qrcode
+            tap_action:
+              action: call-service
+              service: paper_printer.print_qr
+              target:
+                device_id: YOUR_DEVICE_ID
+              data:
+                data: "https://www.home-assistant.io"
+
+      - type: markdown
+        content: |
+          **提示**：`device_id` 可在「设置 → 设备与服务 → 设备」中点开打印机，从 URL 里复制。
+          模板清单见集成目录 `templates/`，或调用服务时从下拉中选择。

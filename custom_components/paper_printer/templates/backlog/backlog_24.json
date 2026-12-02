@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "id": "backlog.24",
+  "name": "待办清单 · 样式24",
+  "family": "backlog",
+  "title_field": "待办事项",
+  "canvas": {
+    "unit": "dp",
+    "width": 360,
+    "height": "auto",
+    "dpi": 203,
+    "print_width_px": 384
+  },
+  "source": {
+    "layout": "res/layout/backlog_view25.xml",
+    "item_layout": "res/layout/backlogview2_item.xml",
+    "java": "com/BackLog/View/BackLogView1.java:changeView",
+    "assets": [
+      "images/backlog/backlog_btm25.png",
+      "images/backlog/backlog_top25.png"
+    ]
+  },
+  "blocks": [
+    {
+      "type": "image",
+      "src": "images/backlog/backlog_top25.png",
+      "w": "fill",
+      "h": "aspect",
+      "natural": [
+        1337,
+        369
+      ],
+      "margin_top": 0,
+      "margin_bottom": 0
+    },
+    {
+      "type": "text_list",
+      "key": "lines",
+      "w": "fill",
+      "row": {
+        "height": null,
+        "height_rule": "1.25*text_size + margin_bottom",
+        "margin_top": 5,
+        "pad_left": 30,
+        "pad_right": 30,
+        "text_pad_left": 35,
+        "underline": "images/backlog/backlog_ed2.png",
+        "underline_natural": [
+          1009,
+          61
+        ],
+        "background": "images/backlog/backlog_line25.png"
+      },
+      "style": {
+        "size": 23,
+        "size_unit": "sp",
+        "color": "#000000",
+        "align": "left"
+      },
+      "margin_top": -2
+    },
+    {
+      "type": "image",
+      "src": "images/backlog/backlog_btm25.png",
+      "w": "fill",
+      "h": "aspect",
+      "natural": [
+        1343,
+        392
+      ],
+      "margin_top": -5,
+      "margin_bottom": 0
+    }
+  ],
+  "fields": [
+    {
+      "key": "lines",
+      "type": "text_list",
+      "label": "待办条目",
+      "max_items": 20,
+      "max_chars": 30,
+      "sample": [
+        "买牛奶",
+        "交作业",
+        "19:00 跑步"
+      ]
+    }
+  ],
+  "print": {
+    "feed_mm": 3,
+    "binarize": "format_K_threshold"
+  }
+}

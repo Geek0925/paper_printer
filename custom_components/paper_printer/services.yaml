@@ -1,0 +1,101 @@
+print_text:
+  name: 打印文本
+  description: 把一段文字渲染成位图后打印。
+  fields:
+    device_id:
+      name: 打印机
+      selector:
+        device:
+          integration: paper_printer
+      description: 目标打印机设备。
+    text:
+      name: 文本
+      description: 要打印的内容，支持换行。
+    font_size:
+      name: 字号
+      description: 像素字号，默认 24。
+    align:
+      name: 对齐
+      description: left / center / right。
+    mode:
+      name: 打印模式
+      description: auto / text / image / label。
+    timeout:
+      name: 超时（秒）
+print_image:
+  name: 打印图片
+  description: 打印本地路径或 URL 图片，自动二值化。
+  fields:
+    device_id:
+      name: 打印机
+      selector:
+        device:
+          integration: paper_printer
+    image_path:
+      name: 本地路径
+      description: Home Assistant 可访问的图片路径。
+    image_url:
+      name: 图片 URL
+    dither:
+      name: 抖动
+      description: 开启 Floyd–Steinberg 抖动，适合照片。
+    max_height:
+      name: 最大高度（dots）
+    timeout:
+      name: 超时（秒）
+print_template:
+  name: 打印模板
+  description: 用内置模板（便签/待办/课表/标签）打印。
+  fields:
+    device_id:
+      name: 打印机
+      selector:
+        device:
+          integration: paper_printer
+    template:
+      name: 模板 ID
+      description: 如 backlog.1、shortnote.3、label.5、timetable.1。
+    values:
+      name: 字段值
+      description: 按模板字段填值，例如 {"lines": ["买牛奶", "写作业"]}。
+    label_height:
+      name: 标签高度（mm）
+      description: 仅标签模板有效：15/30/50。
+    timeout:
+      name: 超时（秒）
+print_qr:
+  name: 打印二维码
+  description: 生成二维码并打印。
+  fields:
+    device_id:
+      name: 打印机
+      selector:
+        device:
+          integration: paper_printer
+    data:
+      name: 内容
+    scale:
+      name: 放大倍数
+    timeout:
+      name: 超时（秒）
+feed:
+  name: 走纸
+  description: 空走一段纸。
+  fields:
+    device_id:
+      name: 打印机
+      selector:
+        device:
+          integration: paper_printer
+    units:
+      name: 走纸单位
+      description: 默认 25。
+refresh:
+  name: 刷新状态
+  description: 读取电量与状态位。
+  fields:
+    device_id:
+      name: 打印机
+      selector:
+        device:
+          integration: paper_printer

@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "id": "shortnote.27",
+  "name": "便利贴 · 样式27",
+  "family": "shortnote",
+  "title_field": "便签内容",
+  "canvas": {
+    "unit": "dp",
+    "width": 360,
+    "height": "auto",
+    "dpi": 203,
+    "print_width_px": 384
+  },
+  "source": {
+    "layout": "res/layout/short_note_view27.xml",
+    "java": "com/ShortNote/View/ShortNoteView1.java:changeView",
+    "assets": [
+      "images/shortnote/shortnote27.png"
+    ]
+  },
+  "blocks": [
+    {
+      "type": "image",
+      "src": "images/shortnote/shortnote27.png",
+      "w": "fill",
+      "h": "aspect",
+      "natural": [
+        1293,
+        1417
+      ],
+      "z": 0
+    },
+    {
+      "type": "text",
+      "key": "note",
+      "w": "fill",
+      "h": "fill",
+      "z": 1,
+      "box": {
+        "left": 100,
+        "top": 160,
+        "right": 40,
+        "bottom": 65
+      },
+      "style": {
+        "size": 25,
+        "size_unit": "sp",
+        "color": "#000000",
+        "align": "left",
+        "valign": "top",
+        "line_spacing": 1.15
+      },
+      "max_lines": 5
+    }
+  ],
+  "fields": [
+    {
+      "key": "note",
+      "type": "text",
+      "label": "便签内容",
+      "max_chars": 120,
+      "multiline": true,
+      "sample": "今天要记得:\n1. 买牛奶\n2. 交作业"
+    }
+  ],
+  "print": {
+    "feed_mm": 3,
+    "binarize": "format_K_threshold"
+  }
+}

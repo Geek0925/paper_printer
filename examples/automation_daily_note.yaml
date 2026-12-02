@@ -1,0 +1,20 @@
+# 示例：每天早上 7:00 打印一张「今日待办」便签
+alias: 每日热敏待办便签
+description: 用内置 backlog.1 模板打印今天的三件事
+triggers:
+  - trigger: time
+    at: "07:00:00"
+conditions: []
+actions:
+  - action: paper_printer.print_template
+    target:
+      device_id: YOUR_DEVICE_ID
+    data:
+      template: backlog.1
+      values:
+        lines:
+          - "今日重点："
+          - "1. "
+          - "2. "
+          - "3. "
+mode: single
