@@ -19,7 +19,7 @@
       },
       "scan": {
         "title": "扫描周边蓝牙设备",
-        "description": "发现 {count} 台设备。打印机关机、被手机 App 占用或不在范围内时列表为空，请开机后点「重新扫描」。",
+        "description": "发现 {count} 台设备。列表为空时可选「先添加，稍后自动发现设备」，集成会在后台等待打印机广播并自动绑定。",
         "data": {
           "device": "选择设备"
         }
@@ -43,7 +43,8 @@
       "device_not_found": "设备已离开范围，请重新扫描。"
     },
     "abort": {
-      "already_configured": "该打印机已配置。"
+      "already_configured": "该打印机已配置。",
+      "auto_adopted": "已自动绑定到等待发现设备的条目。"
     }
   },
   "options": {

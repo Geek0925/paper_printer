@@ -1,4 +1,4 @@
-"""热敏便签（com.frogtosea.paper_printer）BLE 热敏打印机集成入口。"""
+"""热敏便签（com.frogtosea.zhiwuya）BLE 热敏打印机集成入口。"""
 
 from __future__ import annotations
 
@@ -32,8 +32,11 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: PaperPrinterConfigEntry) -> bool:
+    entry.async_on_unload(entry.add_update_listener(_async_update_listener))
+
     data = entry.data
-    address = str(data[CONF_ADDRESS])
+    address = str(data.get(CONF_ADDRESS) or "")
+
     name = data.get(CONF_NAME) or address
     model = data.get(CONF_MODEL) or "auto"
     profile = resolve_profile(
@@ -49,7 +52,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: PaperPrinterConfigEntry)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     coordinator.async_set_updated_data(device.state)
 
-    entry.async_on_unload(entry.add_update_listener(_async_update_listener))
     _LOGGER.debug("已加载 %s (%s)", name, address)
     return True
 

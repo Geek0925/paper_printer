@@ -95,7 +95,7 @@ def _entry_device(hass: HomeAssistant, entry_id: str) -> PaperPrinterDevice:
         raise HomeAssistantError(f"找不到配置项: {entry_id}")
     runtime = getattr(entry, "runtime_data", None)
     if runtime is None:
-        raise HomeAssistantError("配置项尚未就绪")
+        raise HomeAssistantError("该配置项还在等待自动发现打印机，请稍后或重新扫描添加")
     return runtime.device
 
 

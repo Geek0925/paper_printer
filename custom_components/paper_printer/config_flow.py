@@ -160,8 +160,16 @@ class PaperPrinterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             errors=errors,
         )
 
+    def _address_taken(self, address: str) -> bool:
+        return any(
+            str(entry.data.get(CONF_ADDRESS, "")).upper() == address
+            for entry in self.hass.config_entries.async_entries(DOMAIN)
+        )
+
     async def _async_create_from_device(self, info: BluetoothServiceInfoBleak) -> FlowResult:
         address = _normalize_address(info.address)
+        if self._address_taken(address):
+            return self.async_abort(reason="already_configured")
         await self.async_set_unique_id(address)
         self._abort_if_unique_id_configured()
         model = _known_model(info.name)
@@ -243,8 +251,13 @@ class PaperPrinterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     # 蓝牙自动发现（广播匹配）
     # ------------------------------------------------------------------
     async def async_step_bluetooth(self, discovery_info: BluetoothServiceInfoBleak) -> FlowResult:
-        self._address = _normalize_address(discovery_info.address)
-        self._discovered_name = (discovery_info.name or "").strip()
+        address = _normalize_address(discovery_info.address)
+        name = (discovery_info.name or "").strip()
+        for entry in self.hass.config_entries.async_entries(DOMAIN):
+            if str(entry.data.get(CONF_ADDRESS, "")).upper() == address:
+                return self.async_abort(reason="already_configured")
+        self._address = address
+        self._discovered_name = name
         self._discovered_model = _known_model(self._discovered_name)
         await self.async_set_unique_id(self._address)
         self._abort_if_unique_id_configured()
