@@ -26,7 +26,7 @@ custom_components/boke_doorlock/     ->  <config>/custom_components/boke_doorloc
 ### 方式二：HACS 自定义仓库（有限制）
 
 1. HACS → 集成 → ⋮ → 自定义仓库
-2. 填 `https://github.com/Geek0925/hacs`，类别选 **Integration**
+2. 填 `https://github.com/Geek0925/geek-hacs`，类别选 **Integration**
 
 **注意**：HACS 官方规定「一个仓库只管理 `custom_components/` 下的第一个集成」
 （原文：*There must only be one integration per repository… If there are more than one, only the first one will be managed*）。
