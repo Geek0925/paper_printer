@@ -34,8 +34,8 @@
   - `sensor.<设备>_最近开锁方式`
   - `sensor.<设备>_最近开锁时间`（格式 `yyyy-MM-dd HH:mm:ss`，北京时间）
 - 事件实体 `event.<设备>_开锁事件`：每次新开锁触发一次，可直接做自动化触发器
-- 总线事件 `boke_doorlock_unlock`：携带 `sn` / `user` / `method` / `timestamp`
-- 服务 `boke_doorlock.get_unlock_records`：按时间窗查询历史记录
+- 总线事件 `beck_lock_unlock`：携带 `sn` / `user` / `method` / `timestamp`
+- 服务 `beck_lock.get_unlock_records`：按时间窗查询历史记录
 
 ### 手动刷新
 
@@ -73,7 +73,7 @@
 
 ### 手动安装
 
-1. 下载本仓库，把 `custom_components/boke_doorlock` 整个目录复制到 HA 的 `/config/custom_components/`
+1. 下载本仓库，把 `custom_components/beck_lock` 整个目录复制到 HA 的 `/config/custom_components/`
 2. 重启 Home Assistant
 
 ---
@@ -118,12 +118,12 @@
 
 ## 服务
 
-### `boke_doorlock.get_unlock_records`
+### `beck_lock.get_unlock_records`
 
 查询指定设备的开锁记录。
 
 ```yaml
-service: boke_doorlock.get_unlock_records
+service: beck_lock.get_unlock_records
 data:
   sn: "10000748294389457514"
   hours: 24
@@ -165,7 +165,7 @@ action:
 
 ## 调试
 
-日志里搜 `boke_doorlock` 可看到
+日志里搜 `beck_lock` 可看到
 
 ---
 

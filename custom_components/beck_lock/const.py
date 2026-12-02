@@ -8,7 +8,7 @@ from .jfcloud.defaults import APP_UUID as DEFAULT_UUID
 from .jfcloud.defaults import MOVE_CARD as DEFAULT_MOVE_CARD
 from .jfcloud.defaults import APP_SECRET as DEFAULT_APP_SECRET
 
-DOMAIN = "boke_doorlock"
+DOMAIN = "beck_lock"
 NAME = "博克门锁 (BOKE Door Lock)"
 MANUFACTURER = "BOKE / 杰峰 JFTech"
 

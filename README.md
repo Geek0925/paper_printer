@@ -5,7 +5,7 @@
 | 集成 | 目录 | 连接方式 | 版本 |
 |---|---|---|---|
 | **paper_printer**（热敏便签打印机） | `custom_components/paper_printer` | 本地蓝牙 BLE，不联网 | 1.0.0 |
-| **boke_doorlock**（博克门锁） | `custom_components/boke_doorlock` | 厂商私有云 | 0.9.4 |
+| **beck_lock**（博克门锁） | `custom_components/beck_lock` | 厂商私有云 | 0.9.4 |
 
 > `paper_printer` 的协议、机型表与模板从「智物芽」App（`com.frogtosea.zhiwuya` 4.1.7.14）逆向提取，
 > 逐字节说明见 [docs/protocol.md](docs/protocol.md)。
@@ -20,7 +20,7 @@
 
 ```
 custom_components/paper_printer/     ->  <config>/custom_components/paper_printer/
-custom_components/boke_doorlock/     ->  <config>/custom_components/boke_doorlock/
+custom_components/beck_lock/     ->  <config>/custom_components/beck_lock/
 ```
 
 ### 方式二：HACS 自定义仓库（有限制）
@@ -30,7 +30,7 @@ custom_components/boke_doorlock/     ->  <config>/custom_components/boke_doorloc
 
 **注意**：HACS 官方规定「一个仓库只管理 `custom_components/` 下的第一个集成」
 （原文：*There must only be one integration per repository… If there are more than one, only the first one will be managed*）。
-所以通过 HACS 添加本仓库时，**只会管理 `boke_doorlock`**，`paper_printer` 需要手动复制。
+所以通过 HACS 添加本仓库时，**只会管理 `beck_lock`**，`paper_printer` 需要手动复制。
 
 如果两个都想用 HACS 自动更新，建议把 `paper_printer` 拆成独立仓库；拆分后本仓库只保留一个集成即可。
 
@@ -65,10 +65,10 @@ data:
 
 ---
 
-## boke_doorlock：博克门锁
+## beck_lock：博克门锁
 
 手机号登录，支持门锁状态、电量、开锁记录、远程开锁等，详见
-[custom_components/boke_doorlock/README.md](custom_components/boke_doorlock/README.md)。
+[custom_components/beck_lock/README.md](custom_components/beck_lock/README.md)。
 
 ---
 
@@ -76,7 +76,7 @@ data:
 
 ```
 custom_components/
-├── boke_doorlock/        # 博克门锁（云端）
+├── beck_lock/        # 博克门锁（云端）
 └── paper_printer/        # 热敏便签打印机（本地 BLE）
     ├── protocol.py       # 帧格式 / CRC / 位图编码
     ├── transport.py      # BLE 连接 / 分片 / 流控
@@ -104,5 +104,5 @@ MIT，见 [LICENSE](LICENSE)。
 ## 免责
 
 - `paper_printer` 为个人设备互操作实现，未与厂商关联；仅支持 BLE 机型，不支持经典蓝牙（SPP）机型。
-- `boke_doorlock` 走厂商私有云，接口可能随厂商更新失效。
+- `beck_lock` 走厂商私有云，接口可能随厂商更新失效。
 - 打印与开锁都属于物理动作，请在真实环境中自行验证后再用于生产场景。

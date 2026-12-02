@@ -1,5 +1,5 @@
 {
-  "domain": "boke_doorlock",
+  "domain": "beck_lock",
   "name": "博克门锁 (BOKE Door Lock)",
   "codeowners": [
     "@Geek0925"
@@ -9,7 +9,7 @@
   "issue_tracker": "https://github.com/Geek0925/beck-ha/issues",
   "iot_class": "cloud_polling",
   "loggers": [
-    "custom_components.boke_doorlock"
+    "custom_components.beck_lock"
   ],
   "quality_scale": "bronze",
   "requirements": [],
