@@ -1,55 +1,72 @@
-# HACS 集成仓库
+# Paper Printer · 热敏便签打印机（Home Assistant / HACS）
 
-两个 Home Assistant 自定义集成放在同一个仓库里维护：
+通过**本地蓝牙 BLE** 驱动智物芽（`com.frogtosea.zhiwuya`）系列热敏便签 / 标签打印机的 Home Assistant 自定义集成。
 
-| 集成 | 目录 | 连接方式 | 版本 |
-|---|---|---|---|
-| **paper_printer**（热敏便签打印机） | `custom_components/paper_printer` | 本地蓝牙 BLE，不联网 | 1.0.0 |
-| **beck_lock**（博克门锁） | `custom_components/beck_lock` | 厂商私有云 | 0.9.4 |
+**不联网、不登录、不需要激活码。**
 
-> `paper_printer` 的协议、机型表与模板从「智物芽」App（`com.frogtosea.zhiwuya` 4.1.7.14）逆向提取，
-> 逐字节说明见 [docs/protocol.md](docs/protocol.md)。
+> 协议、机型表、二值化与位图编码均从 App 4.1.7.14 反编译还原并逐字节验证，
+> 技术细节见 [docs/protocol.md](docs/protocol.md)。
 
 ---
+
+## 功能
+
+- BLE 直连：自动协商 MTU、按 `MTU-3` 分片、遵守设备流控（缓冲满/空）
+- 打印**文本**（换行 / 字号 / 对齐）、**图片**（路径或 URL，自动二值化，可选抖动）、**二维码**
+- 打印**内置模板**：97 套（待办 31 / 便签 30 / 标签 21 / 课表 15），支持字段填值
+- 实体：电量、状态（就绪/打印中/缺纸/开盖/过热/离线）、测试打印按钮
+- 每台打印机串行队列 + 全局锁，避免并发写坏数据
+- 诊断信息（diagnostics）与结构化调试日志
 
 ## 安装
 
-### 方式一：手动（两个集成都能装，推荐）
-
-把需要的目录复制到 Home Assistant 配置目录的 `custom_components/` 下，然后重启：
-
-```
-custom_components/paper_printer/     ->  <config>/custom_components/paper_printer/
-custom_components/beck_lock/     ->  <config>/custom_components/beck_lock/
-```
-
-### 方式二：HACS 自定义仓库（有限制）
+### 方式一：HACS 自定义仓库（推荐）
 
 1. HACS → 集成 → ⋮ → 自定义仓库
-2. 填 `https://github.com/Geek0925/geek-hacs`，类别选 **Integration**
+2. 地址填 `https://github.com/Geek0925/paper_printer`，类别选 **Integration**
+3. 搜索 **Paper Printer / 热敏便签打印机**，安装并重启 Home Assistant
 
-**注意**：HACS 官方规定「一个仓库只管理 `custom_components/` 下的第一个集成」
-（原文：*There must only be one integration per repository… If there are more than one, only the first one will be managed*）。
-所以通过 HACS 添加本仓库时，**只会管理 `beck_lock`**，`paper_printer` 需要手动复制。
+本仓库只包含一个集成，HACS 可正常识别与更新。
 
-如果两个都想用 HACS 自动更新，建议把 `paper_printer` 拆成独立仓库；拆分后本仓库只保留一个集成即可。
+### 方式二：手动
 
----
+把 `custom_components/paper_printer` 复制到 Home Assistant 配置目录的 `custom_components/` 下，重启。
 
-## paper_printer：热敏便签打印机
+依赖（HA 自动安装）：`bleak-retry-connector`、`segno`；Pillow 随 Home Assistant 自带。
 
-纯本地 BLE 打印，不登录、不联网、不需要激活码。
+## 添加打印机
 
-- 打印文本 / 图片 / 二维码
-- 内置 **97 套模板**（待办 31 / 便签 30 / 标签 21 / 课表 15）+ 646 张素材
-- 电量、状态传感器 + 测试打印按钮
-- 机型参数表（41 个 BLE 机型，未识别自动回退）
+**设置 → 设备与服务 → 添加集成 → 搜索 “Paper Printer / 热敏便签打印机”**。
 
-快速开始：
+- 输入蓝牙 MAC（`AA:BB:CC:DD:EE:FF`）；**手动 MAC 是主路径**，多数机型广播包不含服务 UUID
+- 机型默认 `auto`（按广播名最长前缀匹配），也可手动指定
+- 打印宽度默认 384 dots（58mm / 200dpi），宽幅机型改为 864 / 1600 / 2400
+- 「添加前测试连接」可取消，便于离线先建档
 
-1. 重启后在「设备与服务 → 添加集成」搜索 **Paper Printer / 热敏便签打印机**
-2. 输入打印机蓝牙 MAC（`AA:BB:CC:DD:EE:FF`），可先取消「测试连接」强制添加
-3. 调用服务打印：
+> 手机 App 正在连接时请先断开，手机蓝牙会独占设备。
+
+## 服务
+
+### 打印文本
+
+```yaml
+service: paper_printer.print_text
+data:
+  text: "买牛奶\n写作业\n19:00 跑步"
+  font_size: 28
+  align: left
+```
+
+### 打印图片
+
+```yaml
+service: paper_printer.print_image
+data:
+  image_path: /config/www/receipt.png
+  dither: true
+```
+
+### 打印模板
 
 ```yaml
 service: paper_printer.print_template
@@ -59,43 +76,113 @@ data:
     lines: [买牛奶, 写作业, "19:00 跑步"]
 ```
 
-详细功能、模板字段、机型与限制见
-[custom_components/paper_printer/README.md](custom_components/paper_printer/README.md)，
-仪表盘示例见 [examples/](examples/)。
+标签模板（15 / 30 / 50mm）：
 
----
+```yaml
+service: paper_printer.print_template
+data:
+  template: label.3
+  label_height: 30
+  values:
+    text: 厨房收纳
+```
 
-## beck_lock：博克门锁
+### 打印二维码 / 走纸 / 刷新状态
 
-手机号登录，支持门锁状态、电量、开锁记录、远程开锁等，详见
-[custom_components/beck_lock/README.md](custom_components/beck_lock/README.md)。
+```yaml
+service: paper_printer.print_qr
+data:
+  data: "https://www.home-assistant.io"
+```
 
----
+```yaml
+service: paper_printer.feed
+data:
+  units: 40
+```
 
-## 目录结构
+```yaml
+service: paper_printer.refresh
+data:
+  device_id: YOUR_DEVICE_ID
+```
+
+仪表盘与自动化示例见 [examples/](examples/)。
+
+## 模板
+
+| family | 数量 | 说明 | 主要字段 |
+|---|---|---|---|
+| `backlog` | 31 | 待办清单 | `lines: []` |
+| `shortnote` | 30 | 便签 | `note: ""` |
+| `label` | 21 | 标签（外框 + 图标 + 文本） | `text`, `icon` |
+| `timetable` | 15 | 课表网格 | `cells: []` |
+
+模板 ID 形如 `backlog.1`、`shortnote.3`、`label.5`、`timetable.2`，
+字段定义见 `templates_index.json` 与各模板 JSON 的 `fields`。
+
+## 支持的机型
+
+以下 41 个机型为 BLE 可驱动（走 `51 78` 光栅协议）：
 
 ```
-custom_components/
-├── beck_lock/        # 博克门锁（云端）
-└── paper_printer/        # 热敏便签打印机（本地 BLE）
-    ├── protocol.py       # 帧格式 / CRC / 位图编码
-    ├── transport.py      # BLE 连接 / 分片 / 流控
-    ├── templates.py      # 模板渲染
-    ├── templates/        # 97 套模板 JSON
-    ├── images/           # 646 张素材
-    └── README.md
-docs/protocol.md          # 打印机协议逐字节文档
-examples/                 # 仪表盘与自动化示例
-tests/                    # paper_printer 离线自检
+S5A S9A DY33A YMS-BT01 WJ-HOT-PRT RS9000 wts07 SeznikNeo CP01 JRX01 QDX01
+IprintIt XW001 XW003 JX001 M01 AN01 LY01 LY02 LY03 LY05 AI01 PR07 PR02 P10
+58P5 WL01 P5AI X5 X7 S101 S102 X1 X6 LP6 S01 PR30 PR35 LT01 M2 ZHHC
 ```
+
+未识别机型回退 `384 dots / 200dpi / MTU 180 / 4ms`。
+
+**不支持**：经典蓝牙（RFCOMM/SPP）机型，如 LY10 / LY11 / JXM800 —— HA 蓝牙栈只做 BLE GATT。
+
+## 中文字体
+
+文本渲染使用系统字体。中文印成方块时：安装 `fonts-noto-cjk`，或在集成选项里把
+`font_path` 指向 TTF/TTC（如 `/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc`）。
+
+## 已知限制
+
+| 项 | 现状 | 影响 |
+|---|---|---|
+| 打印完成判定 | 无专用完成回包，用 `A3` 状态位 bit7 清零推断 | 返回成功可能早于出纸 |
+| 标签定位模式（AC/A6） | 已实现，默认不走 | 标签模板按图像模式打印 |
+| `BF` 行程压缩 | 已实现，默认关闭 | 仅影响速度 |
+| 300dpi / 宽幅 | 仅做宽度缩放 | 字号比例可能偏小 |
+| 真机验证 | **未验证**（无设备） | 上线前请先打印测试页 |
 
 ## 测试
 
 ```bash
-python tests/run_tests.py          # 协议字节 / 位图 / 97 套模板
-python tests/mock_transport_test.py # 分片与流控（假 BLE client）
-python tests/stub_import_check.py   # 模块导入自检
+python tests/run_tests.py            # CRC / 帧 / 位序 / 二值化 / 97 套模板
+python tests/mock_transport_test.py  # 分片与流控（假 BLE client）
+python tests/stub_import_check.py    # 模块导入自检
 ```
+
+## 目录结构
+
+```
+custom_components/paper_printer/
+├── protocol.py      # 帧格式 / CRC / 位图行编码 / 回包解析
+├── profiles.py      # 机型参数表（最长前缀匹配）
+├── imaging.py       # 图片 → 1bpp、文本渲染、mean-13 二值化
+├── templates.py     # 模板 JSON 渲染器
+├── transport.py     # BLE 连接 / MTU / 分片 / 流控 / 握手
+├── device.py        # 串行队列：文本/图片/模板/二维码
+├── coordinator.py   # 状态轮询
+├── config_flow.py   # 配置与选项流程
+├── services.py      # 服务实现
+├── sensor.py        # 电量 / 状态
+├── button.py        # 测试打印
+├── templates/       # 97 套模板 JSON
+└── images/          # 646 张素材
+docs/protocol.md     # 逐字节协议文档
+examples/            # 仪表盘与自动化示例
+tests/               # 离线自检
+```
+
+## 隐私
+
+除你主动使用 `image_url` 下载图片外，集成不发起任何网络请求；不上传打印内容、不需要账号。
 
 ## 许可
 
@@ -103,6 +190,4 @@ MIT，见 [LICENSE](LICENSE)。
 
 ## 免责
 
-- `paper_printer` 为个人设备互操作实现，未与厂商关联；仅支持 BLE 机型，不支持经典蓝牙（SPP）机型。
-- `beck_lock` 走厂商私有云，接口可能随厂商更新失效。
-- 打印与开锁都属于物理动作，请在真实环境中自行验证后再用于生产场景。
+个人设备互操作实现，与厂商无关联；仅支持 BLE 机型。打印属于物理动作，请先在真机验证后再用于生产场景。

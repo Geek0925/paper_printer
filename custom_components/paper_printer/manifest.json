@@ -8,10 +8,10 @@
   "dependencies": [
     "bluetooth"
   ],
-  "documentation": "https://github.com/Geek0925/geek-hacs",
+  "documentation": "https://github.com/Geek0925/paper_printer",
   "integration_type": "device",
   "iot_class": "local_push",
-  "issue_tracker": "https://github.com/Geek0925/geek-hacs/issues",
+  "issue_tracker": "https://github.com/Geek0925/paper_printer/issues",
   "loggers": [
     "custom_components.paper_printer"
   ],
