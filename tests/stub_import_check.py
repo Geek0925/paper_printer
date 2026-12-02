@@ -81,6 +81,7 @@ STUB_ROOTS = (
     "homeassistant.helpers.entity_platform",
     "homeassistant.helpers.update_coordinator",
     "homeassistant.helpers.aiohttp_client",
+    "homeassistant.helpers.selector",
     "voluptuous",
     "bleak",
     "bleak.exc",

@@ -31,7 +31,195 @@
     },
     {
       "service_uuid": "0000ae80-0000-1000-8000-00805f9b34fb"
+    },
+    {
+      "local_name": "S5A*",
+      "connectable": true
+    },
+    {
+      "local_name": "S9A*",
+      "connectable": true
+    },
+    {
+      "local_name": "DY33A*",
+      "connectable": true
+    },
+    {
+      "local_name": "YMS-BT01*",
+      "connectable": true
+    },
+    {
+      "local_name": "WJ-HOT-PRT*",
+      "connectable": true
+    },
+    {
+      "local_name": "RS9000*",
+      "connectable": true
+    },
+    {
+      "local_name": "wts07*",
+      "connectable": true
+    },
+    {
+      "local_name": "SeznikNeo*",
+      "connectable": true
+    },
+    {
+      "local_name": "CP01*",
+      "connectable": true
+    },
+    {
+      "local_name": "JRX01*",
+      "connectable": true
+    },
+    {
+      "local_name": "QDX01*",
+      "connectable": true
+    },
+    {
+      "local_name": "IprintIt*",
+      "connectable": true
+    },
+    {
+      "local_name": "XW001*",
+      "connectable": true
+    },
+    {
+      "local_name": "XW003*",
+      "connectable": true
+    },
+    {
+      "local_name": "JX001*",
+      "connectable": true
+    },
+    {
+      "local_name": "M01*",
+      "connectable": true
+    },
+    {
+      "local_name": "AN01*",
+      "connectable": true
+    },
+    {
+      "local_name": "LY01*",
+      "connectable": true
+    },
+    {
+      "local_name": "LY02*",
+      "connectable": true
+    },
+    {
+      "local_name": "LY03*",
+      "connectable": true
+    },
+    {
+      "local_name": "LY05*",
+      "connectable": true
+    },
+    {
+      "local_name": "AI01*",
+      "connectable": true
+    },
+    {
+      "local_name": "PR07*",
+      "connectable": true
+    },
+    {
+      "local_name": "PR02*",
+      "connectable": true
+    },
+    {
+      "local_name": "P10*",
+      "connectable": true
+    },
+    {
+      "local_name": "58P5*",
+      "connectable": true
+    },
+    {
+      "local_name": "WL01*",
+      "connectable": true
+    },
+    {
+      "local_name": "P5AI*",
+      "connectable": true
+    },
+    {
+      "local_name": "S101*",
+      "connectable": true
+    },
+    {
+      "local_name": "S102*",
+      "connectable": true
+    },
+    {
+      "local_name": "LP6*",
+      "connectable": true
+    },
+    {
+      "local_name": "S01*",
+      "connectable": true
+    },
+    {
+      "local_name": "PR30*",
+      "connectable": true
+    },
+    {
+      "local_name": "PR35*",
+      "connectable": true
+    },
+    {
+      "local_name": "LT01*",
+      "connectable": true
+    },
+    {
+      "local_name": "ZHHC*",
+      "connectable": true
+    },
+    {
+      "local_name": "DT1-R*",
+      "connectable": true
+    },
+    {
+      "local_name": "GB01*",
+      "connectable": true
+    },
+    {
+      "local_name": "0019B-C*",
+      "connectable": true
+    },
+    {
+      "local_name": "0019B-D*",
+      "connectable": true
+    },
+    {
+      "local_name": "M02*",
+      "connectable": true
+    },
+    {
+      "local_name": "D100*",
+      "connectable": true
+    },
+    {
+      "local_name": "DL_X7*",
+      "connectable": true
+    },
+    {
+      "local_name": "A43*",
+      "connectable": true
+    },
+    {
+      "local_name": "A41II*",
+      "connectable": true
+    },
+    {
+      "local_name": "A41III*",
+      "connectable": true
+    },
+    {
+      "local_name": "A4300*",
+      "connectable": true
     }
   ],
-  "version": "1.0.0"
+  "version": "1.1.0"
 }

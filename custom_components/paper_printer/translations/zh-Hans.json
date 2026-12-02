@@ -5,14 +5,9 @@
     "step": {
       "user": {
         "title": "添加热敏打印机",
-        "description": "输入打印机的蓝牙 MAC 地址（可在系统蓝牙列表或打印机机身/App 中查看）。仅支持 BLE 机型；经典蓝牙（SPP）机型无法被 Home Assistant 驱动。",
-        "data": {
-          "address": "蓝牙地址（AA:BB:CC:DD:EE:FF）",
-          "name": "名称",
-          "model": "机型",
-          "paper_width": "打印宽度（dots）",
-          "quality": "打印浓度 1-5",
-          "test_connection": "添加前测试连接"
+        "menu_options": {
+          "scan": "扫描周边蓝牙设备",
+          "manual": "手动输入 MAC 地址"
         }
       },
       "bluetooth_confirm": {
@@ -21,11 +16,31 @@
         "data": {
           "name": "名称"
         }
+      },
+      "scan": {
+        "title": "扫描周边蓝牙设备",
+        "description": "发现 {count} 台设备。打印机关机、被手机 App 占用或不在范围内时列表为空，请开机后点「重新扫描」。",
+        "data": {
+          "device": "选择设备"
+        }
+      },
+      "manual": {
+        "title": "手动输入 MAC 地址",
+        "description": "BLE 打印机的广播不一定包含服务 UUID，手动输入 MAC 最可靠。仅支持 BLE 机型，经典蓝牙（SPP）机型无法驱动。",
+        "data": {
+          "address": "蓝牙地址（AA:BB:CC:DD:EE:FF）",
+          "name": "名称",
+          "model": "机型",
+          "paper_width": "打印宽度（dots）",
+          "quality": "打印浓度 1-5",
+          "test_connection": "添加前测试连接"
+        }
       }
     },
     "error": {
       "cannot_connect": "连接失败：请确认打印机已开机、在蓝牙范围内且未被手机 App 占用。可取消“测试连接”后强制添加。",
-      "invalid_address": "蓝牙地址格式不正确，应为 AA:BB:CC:DD:EE:FF"
+      "invalid_address": "蓝牙地址格式不正确，应为 AA:BB:CC:DD:EE:FF",
+      "device_not_found": "设备已离开范围，请重新扫描。"
     },
     "abort": {
       "already_configured": "该打印机已配置。"
@@ -76,60 +91,119 @@
       "name": "打印文本",
       "description": "把一段文字渲染成位图后打印。",
       "fields": {
-        "device_id": { "name": "打印机", "description": "目标打印机设备。" },
-        "text": { "name": "文本", "description": "要打印的内容，支持换行。" },
-        "font_size": { "name": "字号", "description": "像素字号，默认 24。" },
-        "align": { "name": "对齐", "description": "left / center / right。" },
-        "mode": { "name": "打印模式", "description": "auto / text / image / label。" },
-        "timeout": { "name": "超时（秒）" }
+        "device_id": {
+          "name": "打印机",
+          "description": "目标打印机设备。"
+        },
+        "text": {
+          "name": "文本",
+          "description": "要打印的内容，支持换行。"
+        },
+        "font_size": {
+          "name": "字号",
+          "description": "像素字号，默认 24。"
+        },
+        "align": {
+          "name": "对齐",
+          "description": "left / center / right。"
+        },
+        "mode": {
+          "name": "打印模式",
+          "description": "auto / text / image / label。"
+        },
+        "timeout": {
+          "name": "超时（秒）"
+        }
       }
     },
     "print_image": {
       "name": "打印图片",
       "description": "打印本地路径或 URL 图片，自动二值化。",
       "fields": {
-        "device_id": { "name": "打印机" },
-        "image_path": { "name": "本地路径", "description": "Home Assistant 可访问的图片路径。" },
-        "image_url": { "name": "图片 URL" },
-        "dither": { "name": "抖动", "description": "开启 Floyd–Steinberg 抖动，适合照片。" },
-        "max_height": { "name": "最大高度（dots）" },
-        "timeout": { "name": "超时（秒）" }
+        "device_id": {
+          "name": "打印机"
+        },
+        "image_path": {
+          "name": "本地路径",
+          "description": "Home Assistant 可访问的图片路径。"
+        },
+        "image_url": {
+          "name": "图片 URL"
+        },
+        "dither": {
+          "name": "抖动",
+          "description": "开启 Floyd–Steinberg 抖动，适合照片。"
+        },
+        "max_height": {
+          "name": "最大高度（dots）"
+        },
+        "timeout": {
+          "name": "超时（秒）"
+        }
       }
     },
     "print_template": {
       "name": "打印模板",
       "description": "用内置模板（便签/待办/课表/标签）打印。",
       "fields": {
-        "device_id": { "name": "打印机" },
-        "template": { "name": "模板 ID", "description": "如 backlog.1、shortnote.3、label.5、timetable.1。" },
-        "values": { "name": "字段值", "description": "按模板字段填值，例如 {\"lines\": [\"买牛奶\", \"写作业\"]}。" },
-        "label_height": { "name": "标签高度（mm）", "description": "仅标签模板有效：15/30/50。" },
-        "timeout": { "name": "超时（秒）" }
+        "device_id": {
+          "name": "打印机"
+        },
+        "template": {
+          "name": "模板 ID",
+          "description": "如 backlog.1、shortnote.3、label.5、timetable.1。"
+        },
+        "values": {
+          "name": "字段值",
+          "description": "按模板字段填值，例如 {\"lines\": [\"买牛奶\", \"写作业\"]}。"
+        },
+        "label_height": {
+          "name": "标签高度（mm）",
+          "description": "仅标签模板有效：15/30/50。"
+        },
+        "timeout": {
+          "name": "超时（秒）"
+        }
       }
     },
     "print_qr": {
       "name": "打印二维码",
       "description": "生成二维码并打印。",
       "fields": {
-        "device_id": { "name": "打印机" },
-        "data": { "name": "内容" },
-        "scale": { "name": "放大倍数" },
-        "timeout": { "name": "超时（秒）" }
+        "device_id": {
+          "name": "打印机"
+        },
+        "data": {
+          "name": "内容"
+        },
+        "scale": {
+          "name": "放大倍数"
+        },
+        "timeout": {
+          "name": "超时（秒）"
+        }
       }
     },
     "feed": {
       "name": "走纸",
       "description": "空走一段纸。",
       "fields": {
-        "device_id": { "name": "打印机" },
-        "units": { "name": "走纸单位", "description": "默认 25。" }
+        "device_id": {
+          "name": "打印机"
+        },
+        "units": {
+          "name": "走纸单位",
+          "description": "默认 25。"
+        }
       }
     },
     "refresh": {
       "name": "刷新状态",
       "description": "读取电量与状态位。",
       "fields": {
-        "device_id": { "name": "打印机" }
+        "device_id": {
+          "name": "打印机"
+        }
       }
     }
   }
