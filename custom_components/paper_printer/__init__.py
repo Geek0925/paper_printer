@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import time
 from dataclasses import dataclass
@@ -118,8 +119,23 @@ async def async_setup_entry(hass: HomeAssistant, entry: PaperPrinterConfigEntry)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     coordinator.async_set_updated_data(device.state)
 
+    # 启动后补一次状态读取：否则实体要等 30 分钟的轮询窗口（或用户打印）
+    # 才会从「离线」变成真实状态，重启 HA 后看起来像又连不上了。
+    entry.async_create_background_task(
+        hass, _async_initial_refresh(coordinator), f"paper_printer_initial_{address}"
+    )
+
     _LOGGER.debug("已加载 %s (%s)", name, address)
     return True
+
+
+async def _async_initial_refresh(coordinator: PaperPrinterCoordinator) -> None:
+    """延迟几秒后读一次状态，失败只记 DEBUG（打印机可能还没开机）。"""
+    await asyncio.sleep(8)
+    try:
+        await coordinator.async_refresh()
+    except Exception as err:  # noqa: BLE001
+        _LOGGER.debug("启动后首次状态读取失败: %s", err)
 
 
 async def _async_update_listener(hass: HomeAssistant, entry: PaperPrinterConfigEntry) -> None:
