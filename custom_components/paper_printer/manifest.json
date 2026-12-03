@@ -279,7 +279,127 @@
     {
       "local_name": "L1",
       "connectable": true
+    },
+    {
+      "local_name": "X5-*",
+      "connectable": true
+    },
+    {
+      "local_name": "X5_*",
+      "connectable": true
+    },
+    {
+      "local_name": "X5 *",
+      "connectable": true
+    },
+    {
+      "local_name": "X7-*",
+      "connectable": true
+    },
+    {
+      "local_name": "X7_*",
+      "connectable": true
+    },
+    {
+      "local_name": "X7 *",
+      "connectable": true
+    },
+    {
+      "local_name": "X1-*",
+      "connectable": true
+    },
+    {
+      "local_name": "X1_*",
+      "connectable": true
+    },
+    {
+      "local_name": "X1 *",
+      "connectable": true
+    },
+    {
+      "local_name": "X6-*",
+      "connectable": true
+    },
+    {
+      "local_name": "X6_*",
+      "connectable": true
+    },
+    {
+      "local_name": "X6 *",
+      "connectable": true
+    },
+    {
+      "local_name": "M2-*",
+      "connectable": true
+    },
+    {
+      "local_name": "M2_*",
+      "connectable": true
+    },
+    {
+      "local_name": "M2 *",
+      "connectable": true
+    },
+    {
+      "local_name": "D1-*",
+      "connectable": true
+    },
+    {
+      "local_name": "D1_*",
+      "connectable": true
+    },
+    {
+      "local_name": "D1 *",
+      "connectable": true
+    },
+    {
+      "local_name": "A2-*",
+      "connectable": true
+    },
+    {
+      "local_name": "A2_*",
+      "connectable": true
+    },
+    {
+      "local_name": "A2 *",
+      "connectable": true
+    },
+    {
+      "local_name": "A3-*",
+      "connectable": true
+    },
+    {
+      "local_name": "A3_*",
+      "connectable": true
+    },
+    {
+      "local_name": "A3 *",
+      "connectable": true
+    },
+    {
+      "local_name": "S5-*",
+      "connectable": true
+    },
+    {
+      "local_name": "S5_*",
+      "connectable": true
+    },
+    {
+      "local_name": "S5 *",
+      "connectable": true
+    },
+    {
+      "local_name": "L1-*",
+      "connectable": true
+    },
+    {
+      "local_name": "L1_*",
+      "connectable": true
+    },
+    {
+      "local_name": "L1 *",
+      "connectable": true
     }
   ],
-  "version": "1.4.0"
+  "version": "1.5.0"
 }

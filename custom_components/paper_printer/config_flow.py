@@ -100,51 +100,50 @@ class PaperPrinterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             if selected == SCAN_MATCHED:
                 self._show_all = False
                 return await self.async_step_scan()
-
             info = self._scan_devices.get(selected)
             if info is None:
                 errors["base"] = "device_not_found"
             else:
                 return await self._async_create_from_device(info)
 
-        infos = list(bluetooth.async_discovered_service_info(self.hass, connectable=True))
-        self._scan_devices = {}
-        options: list[SelectOptionDict] = []
-        has_unmatched = False
-        for info in sorted(infos, key=lambda i: (not bool(i.name), i.name or "", i.rssi), reverse=False):
-            if not info.name:
+        infos = self._scan_infos()
+        matched: list[BluetoothServiceInfoBleak] = []
+        unmatched: list[BluetoothServiceInfoBleak] = []
+        for info in infos:
+            name = (info.name or "").strip()
+            if not name:
                 continue
-            model = _known_model(info.name)
-            matched = model != "auto"
-            if not matched:
-                has_unmatched = True
-            if matched or self._show_all:
-                self._scan_devices[info.address] = info
-                options.append(
-                    SelectOptionDict(
-                        value=info.address,
-                        label=f"{info.name} · {model if matched else '未识别机型'} · {info.address} · {info.rssi} dBm",
-                    )
-                )
+            if _known_model(name) != "auto":
+                matched.append(info)
+            else:
+                unmatched.append(info)
 
-        if not self._scan_devices:
-            self._show_all = False
-            options.append(SelectOptionDict(value=SCAN_RESCAN, label="重新扫描"))
-            options.append(SelectOptionDict(value=SCAN_MANUAL, label="手动输入 MAC 地址"))
-            return self.async_show_form(
-                step_id="scan",
-                data_schema=vol.Schema(
-                    {vol.Required("device"): SelectSelector(SelectSelectorConfig(options=options))}
-                ),
-                description_placeholders={"count": "0"},
-                errors=errors,
+        # 没匹配到已知机型时，自动列出未识别设备，避免“列表永远为空”
+        show_unmatched = self._show_all or not matched
+        visible = matched + (unmatched if show_unmatched else [])
+        visible.sort(key=lambda i: (-(i.rssi or -127), (i.name or "").upper()))
+
+        self._scan_devices = {info.address: info for info in visible}
+        options: list[SelectOptionDict] = []
+        for info in visible:
+            model = _known_model(info.name)
+            options.append(
+                SelectOptionDict(
+                    value=info.address,
+                    label=(
+                        f"{info.name} · {model if model != 'auto' else '未识别机型'} · "
+                        f"{info.address} · {info.rssi} dBm"
+                    ),
+                )
             )
 
-        if not self._show_all and has_unmatched:
-            options.append(SelectOptionDict(value=SCAN_ALL, label="显示全部蓝牙设备（含未识别）"))
-        if self._show_all and any(_known_model(i.name) != "auto" for i in self._scan_devices.values()):
-            options.append(SelectOptionDict(value=SCAN_MATCHED, label="只显示已识别机型"))
         options.append(SelectOptionDict(value=SCAN_RESCAN, label="重新扫描"))
+        if visible and not show_unmatched and unmatched:
+            options.append(
+                SelectOptionDict(value=SCAN_ALL, label=f"显示全部蓝牙设备（另有 {len(unmatched)} 台未识别）")
+            )
+        elif visible and self._show_all and matched:
+            options.append(SelectOptionDict(value=SCAN_MATCHED, label="只显示已识别机型"))
         options.append(SelectOptionDict(value=SCAN_MANUAL, label="手动输入 MAC 地址"))
 
         return self.async_show_form(
@@ -156,9 +155,17 @@ class PaperPrinterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     )
                 }
             ),
-            description_placeholders={"count": str(len(self._scan_devices))},
+            description_placeholders={"count": str(len(visible))},
             errors=errors,
         )
+
+    def _scan_infos(self) -> list[BluetoothServiceInfoBleak]:
+        infos = list(bluetooth.async_discovered_service_info(self.hass, connectable=True))
+        seen = {info.address for info in infos}
+        for info in bluetooth.async_discovered_service_info(self.hass, connectable=False):
+            if info.address not in seen:
+                infos.append(info)
+        return infos
 
     def _address_taken(self, address: str) -> bool:
         return any(

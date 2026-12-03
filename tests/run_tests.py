@@ -17,7 +17,7 @@ package = types.ModuleType("paper_printer")
 package.__path__ = [str(PKG_DIR)]
 sys.modules["paper_printer"] = package
 
-from paper_printer import imaging, protocol, templates  # noqa: E402
+from paper_printer import imaging, profiles, protocol, templates  # noqa: E402
 
 FAILED = 0
 
@@ -101,6 +101,13 @@ def main() -> int:
     state = protocol.parse_state_frame(got[1])
     check("state decode", (state.status, state.label_pos, state.battery), (0xA1, 7, 100))
     check("state printing", state.printing, True)
+
+    # --- 机型名匹配（含带后缀的设备名）---
+    check("profile X6-EA90", profiles.find_profile("X6-EA90").model, "X6")
+    check("profile X6", profiles.find_profile("X6").model, "X6")
+    check("profile D1", profiles.find_profile("D1").model, "D1")
+    check("profile 58P5-1234", profiles.find_profile("58P5-1234").model, "58P5")
+    check("profile unknown", profiles.find_profile("Kitchen Speaker").model, "Unknown")
 
     # --- 模板 ---
     listing = templates.list_templates()
