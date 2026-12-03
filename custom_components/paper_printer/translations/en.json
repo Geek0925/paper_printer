@@ -43,7 +43,8 @@
       "device_not_found": "Device left the range. Scan again."
     },
     "abort": {
-      "already_configured": "This printer is already configured."
+      "already_configured": "This printer is already configured.",
+      "not_printer": "This device does not look like a supported thermal printer"
     }
   },
   "options": {

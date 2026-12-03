@@ -33,6 +33,7 @@ SERVICE_UUIDS = [
     "0000ab00" + BASE_UUID_SUFFIX,
     "0000ae80" + BASE_UUID_SUFFIX,
     "0000ae30" + BASE_UUID_SUFFIX,
+    "0000af30" + BASE_UUID_SUFFIX,
     "49535343-fe7d-4ae5-8fa9-9fafd205e455",  # ISSC/Microchip 串口透传
 ]
 

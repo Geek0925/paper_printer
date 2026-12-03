@@ -137,10 +137,28 @@ class PrinterTransport:
             await self.async_disconnect()
             raise
 
+        await self._async_negotiate_mtu()
         self._chunk = self._resolve_chunk()
         _LOGGER.debug("%s 已连接，分片 %s 字节", self.address, self._chunk)
         await self._async_handshake()
         self._last_used = time.monotonic()
+
+    async def _async_negotiate_mtu(self) -> None:
+        """让 bleak 读取一次真实 ATT MTU。
+
+        bleak 的 BlueZ 后端只有在调用过 `_acquire_mtu()`（或连接时）之后
+        `mtu_size` 才有效，否则 `mtu_size` 恒为 23 并抛 UserWarning，
+        导致分片被压到 20 字节，打印大图非常慢。
+        """
+        client = self._client
+        backend = getattr(client, "_backend", None) if client is not None else None
+        acquire = getattr(backend, "_acquire_mtu", None)
+        if acquire is None:
+            return
+        try:
+            await asyncio.wait_for(acquire(), timeout=5.0)
+        except (asyncio.TimeoutError, BleakError, OSError) as err:
+            _LOGGER.debug("%s 读取 MTU 失败: %s", self.address, err)
 
     def _resolve_chunk(self) -> int:
         if self._chunk_override:
@@ -157,42 +175,112 @@ class PrinterTransport:
         return max(20, target - 3)
 
     async def _async_setup(self, client: BleakClientWithServiceCache) -> None:
-        write_char = None
-        notify_char = None
+        """挑选写/通知特征。
+
+        注意：不能只按「特征有 write 属性」挑第一个，否则会选中 GAP 服务的
+        0x2A00（Device Name，属性里同样带 write），写进去会被设备以
+        INSUFFICIENT_AUTHORIZATION 拒绝。实测机型（X6，服务 AE30）的回包走
+        0xAE02，而不是 App 常量里的 0xAE04，因此这里按白名单优先 + 同服务
+        兜底，并且把所有可通知特征都订阅上。
+        """
         write_candidates = [u.lower() for u in WRITE_UUIDS]
         notify_candidates = [u.lower() for u in NOTIFY_UUIDS]
 
+        entries: list[tuple[str, Any]] = []
         for service in client.services:
+            service_uuid = str(service.uuid).lower()
             for char in service.characteristics:
-                uuid = str(char.uuid).lower()
-                props = char.properties or []
-                if write_char is None and (uuid in write_candidates or "write" in props or "write-without-response" in props):
+                entries.append((service_uuid, char))
+
+        def _is_generic(service_uuid: str) -> bool:
+            # 1800 GAP / 1801 GATT / 180A DIS / 180F 电池 等标准服务
+            return service_uuid.startswith("000018")
+
+        # 1) 白名单顺序优先
+        write_char: Any = None
+        write_service = ""
+        for candidate in write_candidates:
+            for service_uuid, char in entries:
+                if str(char.uuid).lower() == candidate:
                     write_char = char
-                    self._write_response = "write" in props
-                if notify_char is None and (uuid in notify_candidates or "notify" in props or "indicate" in props):
-                    notify_char = char
+                    write_service = service_uuid
+                    break
+            if write_char is not None:
+                break
+
+        # 2) 退化为「厂商服务里的第一个可写特征」
+        if write_char is None:
+            for service_uuid, char in entries:
+                props = char.properties or []
+                if _is_generic(service_uuid):
+                    continue
+                if "write" in props or "write-without-response" in props:
+                    write_char = char
+                    write_service = service_uuid
+                    break
 
         if write_char is None:
             raise NotReady("未找到可写特征（非 BLE 打印机型？）")
         self._write_char = write_char
-        if notify_char is not None:
+        self._write_response = "write" in (write_char.properties or [])
+
+        # 通知：白名单里真正支持 notify/indicate 的特征 + 写特征同服务的其它通知特征
+        notify_chars: list[Any] = []
+        for candidate in notify_candidates:
+            for _service_uuid, char in entries:
+                props = char.properties or []
+                if str(char.uuid).lower() != candidate or char in notify_chars:
+                    continue
+                if "notify" not in props and "indicate" not in props:
+                    continue
+                notify_chars.append(char)
+                break
+        for service_uuid, char in entries:
+            props = char.properties or []
+            if service_uuid != write_service or char in notify_chars:
+                continue
+            if "notify" in props or "indicate" in props:
+                notify_chars.append(char)
+
+        for char in notify_chars:
             try:
-                await client.start_notify(notify_char, self._on_notify)
+                await client.start_notify(char, self._on_notify)
+                _LOGGER.debug("%s 订阅通知 %s", self.address, char.uuid)
             except (BleakError, ValueError) as err:
-                _LOGGER.warning("%s 订阅通知失败（仍尝试打印）: %s", self.address, err)
+                _LOGGER.debug("%s 订阅通知失败 %s: %s", self.address, char.uuid, err)
+
+        _LOGGER.debug(
+            "%s 使用写特征 %s（response=%s），通知特征 %s",
+            self.address,
+            getattr(write_char, "uuid", "?"),
+            self._write_response,
+            [str(c.uuid) for c in notify_chars],
+        )
 
     async def _async_handshake(self) -> None:
-        """连接后必须握手：先 A8 取设备信息，再 A3 取状态。"""
-        await asyncio.sleep(0.15)
+        """连接后必须握手：先 A8 取设备信息，再 A3 取状态。
+
+        设备（尤其 X6 这类 AE30 服务机型）在 GATT 连上后约 1s 内会丢弃过早的
+        写入，因此这里保留首帧前的等待；握手失败不阻断连接，但要留下 DEBUG。
+        """
+        await asyncio.sleep(0.6)
+        info_ok = False
         try:
             await self._async_query(CMD_DEV_INFO, dev_info_frame(self.profile.new_format), timeout=HANDSHAKE_TIMEOUT / 2)
+            info_ok = True
         except (asyncio.TimeoutError, PrinterError) as err:
             _LOGGER.debug("%s A8 设备信息无回包: %s", self.address, err)
-        await asyncio.sleep(0.1)
+        await asyncio.sleep(0.4)
         try:
             await self._async_query(CMD_DEV_STATE, dev_state_frame(self.profile.new_format), timeout=HANDSHAKE_TIMEOUT)
         except (asyncio.TimeoutError, PrinterError) as err:
             _LOGGER.debug("%s A3 状态无回包: %s", self.address, err)
+            if not info_ok:
+                _LOGGER.warning(
+                    "%s 握手无任何回包：写特征 %s 可能不是设备的命令通道",
+                    self.address,
+                    getattr(self._write_char, "uuid", "?"),
+                )
 
     # ------------------------------------------------------------------
     # 收发

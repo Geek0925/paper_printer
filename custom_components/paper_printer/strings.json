@@ -43,7 +43,8 @@
       "device_not_found": "设备已离开范围，请重新扫描。"
     },
     "abort": {
-      "already_configured": "该打印机已配置。"
+      "already_configured": "该打印机已配置。",
+      "not_printer": "该设备不是受支持的热敏打印机"
     }
   },
   "options": {

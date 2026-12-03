@@ -245,25 +245,60 @@ async def async_handle_list_templates(hass: HomeAssistant, call: ServiceCall) ->
     return {"templates": template_choices()}
 
 
+def _service_call_adapter(func):
+    """兼容两种服务调用约定。
+
+    HA 2026.x 起 `Service._execute_service()` 只传一个 `ServiceCall`
+    （`hass` 从 `call.hass` 取），旧版本则传 `(hass, call)`。
+    这里用 *args 同时兼容两者，避免升级 HA 后所有服务报
+    `missing 1 required positional argument: 'call'`。
+    """
+
+    async def _handler(*args):
+        if len(args) >= 2:
+            hass, call = args[0], args[1]
+        else:
+            call = args[0]
+            hass = call.hass
+        return await func(hass, call)
+
+    _handler.__name__ = getattr(func, "__name__", "_handler")
+    _handler.__doc__ = getattr(func, "__doc__", None)
+    return _handler
+
+
 async def async_register_services(hass: HomeAssistant) -> None:
     if hass.services.has_service(DOMAIN, SERVICE_PRINT_TEXT):
         return
-    hass.services.async_register(DOMAIN, SERVICE_PRINT_TEXT, async_handle_print_text, schema=PRINT_TEXT_SCHEMA)
-    hass.services.async_register(DOMAIN, SERVICE_PRINT_IMAGE, async_handle_print_image, schema=PRINT_IMAGE_SCHEMA)
-    hass.services.async_register(DOMAIN, SERVICE_PRINT_TEMPLATE, async_handle_print_template, schema=PRINT_TEMPLATE_SCHEMA)
-    hass.services.async_register(DOMAIN, SERVICE_PRINT_QR, async_handle_print_qr, schema=PRINT_QR_SCHEMA)
-    hass.services.async_register(DOMAIN, SERVICE_FEED, async_handle_feed, schema=FEED_SCHEMA)
+    hass.services.async_register(
+        DOMAIN, SERVICE_PRINT_TEXT, _service_call_adapter(async_handle_print_text), schema=PRINT_TEXT_SCHEMA
+    )
+    hass.services.async_register(
+        DOMAIN, SERVICE_PRINT_IMAGE, _service_call_adapter(async_handle_print_image), schema=PRINT_IMAGE_SCHEMA
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_PRINT_TEMPLATE,
+        _service_call_adapter(async_handle_print_template),
+        schema=PRINT_TEMPLATE_SCHEMA,
+    )
+    hass.services.async_register(
+        DOMAIN, SERVICE_PRINT_QR, _service_call_adapter(async_handle_print_qr), schema=PRINT_QR_SCHEMA
+    )
+    hass.services.async_register(
+        DOMAIN, SERVICE_FEED, _service_call_adapter(async_handle_feed), schema=FEED_SCHEMA
+    )
     hass.services.async_register(
         DOMAIN,
         SERVICE_LIST_TEMPLATES,
-        async_handle_list_templates,
+        _service_call_adapter(async_handle_list_templates),
         schema=vol.Schema({}),
         supports_response=SupportsResponse.ONLY,
     )
     hass.services.async_register(
         DOMAIN,
         SERVICE_REFRESH,
-        async_handle_refresh,
+        _service_call_adapter(async_handle_refresh),
         schema=REFRESH_SCHEMA,
         supports_response=SupportsResponse.ONLY,
     )

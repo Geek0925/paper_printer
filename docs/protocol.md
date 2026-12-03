@@ -645,3 +645,44 @@ java -cp "_recon/tools/lib/*" jadx.cli.JadxCLI \
 * **ui-designer**：203dpi 下 1mm ≈ 8 dots；40×30mm = 320×240 dots，正好是 §12 中 384 宽机型的安全区。
 * **reliability**：§5.2 的握手序列含 1000ms + 5×500ms 固定延时，是**协议要求**而非随意 sleep，状态机必须容纳「连接成功但未就绪」的中间态。
 * **reality-checker**：§3.4 两处 APK 缺陷 + §14 Q1–Q9 是验收必须显式覆盖的项；`A2` 路径可用 mock 逐字节验证，`BF`/LZO 不可。
+
+---
+
+## 16. 真机实测补充：X6（服务 `AE30`，v1.7.1）
+
+真机：`90:EA:E0:38:88:9F`，广播名 **`X6`**，广播里带 `0000AF30`（注意与 GATT 里的
+`0000AE30` 不完全一致，匹配时两个都放行）。固件 `1.3.4.24`。
+
+GATT 实测：
+
+```
+0000AE30  AE03 write-without-response   AE01 write-without-response
+          AE04 notify                   AE02 notify        AE05 indicate
+          AE10 read/write               (读写同一特征，非命令通道)
+0000AE3A  AE3B write-without-response   AE3C notify
+00001800  2A00 read/write   ← GAP Device Name，写进去返回 INSUFFICIENT_AUTHORIZATION
+```
+
+关键差异（与 §5.1 APK 常量不一致）：
+
+| 项 | APK 常量 | X6 实测 |
+|---|---|---|
+| 写特征 | `AE01` | `AE01`（`AE03` 也可，二者 `write-without-response`） |
+| **回包通知特征** | `AE04` | **`AE02`**（`AE04` 上收不到 A3/A8 回包） |
+| 服务 | `AE00/FF00/AB00` | `AE30`（广播 `AF30`） |
+
+因此特征选择**不能**用「第一个带 write 属性的特征」：遍历顺序里 GAP 的 `2A00` 排在最前，
+会被误选，导致所有帧写到 Device Name 上、设备直接返回鉴权错误，表现为「连上了但发命令
+没反应 / 定时刷新报空错误」。
+
+实测握手回包（帧内 `len`=payload 字节数，整帧 = len + 8）：
+
+```
+发 AE01: 51 78 A8 00 01 00 00 00 FF
+收 AE02: 51 78 A8 01 0A 00 4E 00 03 31 2E 33 2E 34 2E 32 34 FF   ← devType 0x4E, 固件 1.3.4.2
+收 AE02: 51 78 A3 01 03 00 00 12 27 88 FF                        ← status 0x00 / label 0x12 / 电量 0x27=39%
+```
+
+MTU：BlueZ 下必须先 `_acquire_mtu()`，否则 bleak `mtu_size` 恒为 23（警告
+`Using default MTU value`），分片被压到 20 字节，384 宽 56 行作业约 5.7s；
+协商后分片 177 字节，同一作业 3.5s。

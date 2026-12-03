@@ -33,6 +33,12 @@
       "service_uuid": "0000ae80-0000-1000-8000-00805f9b34fb"
     },
     {
+      "service_uuid": "0000ae30-0000-1000-8000-00805f9b34fb"
+    },
+    {
+      "service_uuid": "0000af30-0000-1000-8000-00805f9b34fb"
+    },
+    {
       "local_name": "S5A*",
       "connectable": true
     },
@@ -401,5 +407,5 @@
       "connectable": true
     }
   ],
-  "version": "1.7.0"
+  "version": "1.7.1"
 }

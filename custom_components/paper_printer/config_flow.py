@@ -35,9 +35,10 @@ from .const import (
     DEFAULT_QUALITY,
     DEFAULT_WIDTH,
     DOMAIN,
+    SERVICE_UUIDS,
 )
 from .device import PaperPrinterDevice
-from .profiles import find_profile, profile_names, resolve_profile
+from .profiles import find_profile, normalize_name, profile_names, resolve_profile
 from .templates import template_choices
 
 _LOGGER = logging.getLogger(__name__)
@@ -64,6 +65,28 @@ def _default_name(address: str) -> str:
 def _known_model(name: str | None) -> str:
     profile = find_profile(name)
     return profile.model if profile.model != "Unknown" else "auto"
+
+
+def looks_like_printer(info: BluetoothServiceInfoBleak) -> bool:
+    """广播是否真的像本系列打印机。
+
+    2 字符机型（X1/X6/M2…）在 manifest 里只能写精确名，但 HA 的匹配器实际按
+    前缀匹配，于是隔壁蓝牙音箱 `X1(DA:34)` 也会被当成打印机发现。这里再按
+    「服务 UUID」或「机型名后必须紧跟结尾 / 分隔符」过滤一次。
+    """
+    uuids = {str(u).lower() for u in (info.service_uuids or [])}
+    if uuids & {u.lower() for u in SERVICE_UUIDS}:
+        return True
+    name = normalize_name(info.name)
+    if not name:
+        return False
+    profile = find_profile(name)
+    if profile.model == "Unknown":
+        return False
+    rest = name[len(profile.model) :]
+    if len(profile.model) >= 3:
+        return True
+    return rest == "" or rest[0] in "-_ :"
 
 
 class PaperPrinterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
@@ -280,6 +303,9 @@ class PaperPrinterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     # 蓝牙自动发现（广播匹配）
     # ------------------------------------------------------------------
     async def async_step_bluetooth(self, discovery_info: BluetoothServiceInfoBleak) -> FlowResult:
+        if not looks_like_printer(discovery_info):
+            _LOGGER.debug("忽略非打印机广播: %s (%s)", discovery_info.name, discovery_info.address)
+            return self.async_abort(reason="not_printer")
         address = _normalize_address(discovery_info.address)
         name = (discovery_info.name or "").strip()
         for entry in self.hass.config_entries.async_entries(DOMAIN):
