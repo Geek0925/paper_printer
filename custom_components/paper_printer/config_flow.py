@@ -50,6 +50,7 @@ SCAN_ALL = "__all__"
 SCAN_MATCHED = "__matched__"
 SCAN_RESCAN = "__rescan__"
 SCAN_MANUAL = "__manual__"
+SCAN_UNNAMED = "__unnamed__"
 
 
 def _normalize_address(address: str) -> str:
@@ -74,6 +75,7 @@ class PaperPrinterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self._discovered_model: str = "auto"
         self._scan_devices: dict[str, BluetoothServiceInfoBleak] = {}
         self._show_all = False
+        self._show_unnamed = False
 
     # ------------------------------------------------------------------
     # 入口：扫描 / 手动
@@ -100,6 +102,9 @@ class PaperPrinterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             if selected == SCAN_MATCHED:
                 self._show_all = False
                 return await self.async_step_scan()
+            if selected == SCAN_UNNAMED:
+                self._show_unnamed = not self._show_unnamed
+                return await self.async_step_scan()
             info = self._scan_devices.get(selected)
             if info is None:
                 errors["base"] = "device_not_found"
@@ -107,43 +112,60 @@ class PaperPrinterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 return await self._async_create_from_device(info)
 
         infos = self._scan_infos()
-        matched: list[BluetoothServiceInfoBleak] = []
-        unmatched: list[BluetoothServiceInfoBleak] = []
+        named_matched: list[BluetoothServiceInfoBleak] = []
+        named_unmatched: list[BluetoothServiceInfoBleak] = []
+        unnamed: list[BluetoothServiceInfoBleak] = []
         for info in infos:
             name = (info.name or "").strip()
             if not name:
-                continue
-            if _known_model(name) != "auto":
-                matched.append(info)
+                unnamed.append(info)
+            elif _known_model(name) != "auto":
+                named_matched.append(info)
             else:
-                unmatched.append(info)
+                named_unmatched.append(info)
 
-        # 没匹配到已知机型时，自动列出未识别设备，避免“列表永远为空”
-        show_unmatched = self._show_all or not matched
-        visible = matched + (unmatched if show_unmatched else [])
+        _LOGGER.debug(
+            "扫描：共 %s 台，已识别 %s，未识别 %s，无名 %s",
+            len(infos), len(named_matched), len(named_unmatched), len(unnamed),
+        )
+
+        # 没有已识别机型时，自动展开未识别；再没有就展开无名设备
+        show_unmatched = self._show_all or not named_matched
+        show_unnamed = self._show_unnamed or not (named_matched or named_unmatched)
+        visible = list(named_matched)
+        if show_unmatched:
+            visible += named_unmatched
+        if show_unnamed:
+            visible += unnamed[:40]
+
         visible.sort(key=lambda i: (-(i.rssi or -127), (i.name or "").upper()))
 
         self._scan_devices = {info.address: info for info in visible}
         options: list[SelectOptionDict] = []
         for info in visible:
-            model = _known_model(info.name)
-            options.append(
-                SelectOptionDict(
-                    value=info.address,
-                    label=(
-                        f"{info.name} · {model if model != 'auto' else '未识别机型'} · "
-                        f"{info.address} · {info.rssi} dBm"
-                    ),
-                )
+            name = (info.name or "").strip()
+            model = _known_model(name) if name else "auto"
+            label = (
+                f"{name} · {model} · {info.address} · {info.rssi} dBm"
+                if name
+                else f"未命名设备 · {info.address} · {info.rssi} dBm"
             )
+            options.append(SelectOptionDict(value=info.address, label=label))
 
         options.append(SelectOptionDict(value=SCAN_RESCAN, label="重新扫描"))
-        if visible and not show_unmatched and unmatched:
+        if named_matched and named_unmatched and not self._show_all:
             options.append(
-                SelectOptionDict(value=SCAN_ALL, label=f"显示全部蓝牙设备（另有 {len(unmatched)} 台未识别）")
+                SelectOptionDict(value=SCAN_ALL, label=f"显示全部蓝牙设备（另有 {len(named_unmatched)} 台未识别）")
             )
-        elif visible and self._show_all and matched:
+        elif named_matched and self._show_all:
             options.append(SelectOptionDict(value=SCAN_MATCHED, label="只显示已识别机型"))
+        if unnamed:
+            options.append(
+                SelectOptionDict(
+                    value=SCAN_UNNAMED,
+                    label=("隐藏无名设备" if show_unnamed else f"显示无名设备（{len(unnamed)} 台，广播无名称）"),
+                )
+            )
         options.append(SelectOptionDict(value=SCAN_MANUAL, label="手动输入 MAC 地址"))
 
         return self.async_show_form(
