@@ -105,7 +105,7 @@ data:
 ```yaml
 service: paper_printer.print_template
 data:
-  template: backlog.1
+  template: "待办清单 · 样式1"
   values:
     lines: [买牛奶, 写作业, "19:00 跑步"]
 ```
@@ -115,7 +115,7 @@ data:
 ```yaml
 service: paper_printer.print_template
 data:
-  template: label.3
+  template: "标签 · 样式3"
   label_height: 30
   values:
     text: 厨房收纳
@@ -152,8 +152,10 @@ data:
 | `label` | 21 | 标签（外框 + 图标 + 文本） | `text`, `icon` |
 | `timetable` | 15 | 课表网格 | `cells: []` |
 
-模板 ID 形如 `backlog.1`、`shortnote.3`、`label.5`、`timetable.2`，
+模板可用**中文名**（推荐）或 ID：`待办清单 · 样式1`、`便签 · 样式1`、`标签 · 样式3`、`课程表 · 样式1`，
 字段定义见 `templates_index.json` 与各模板 JSON 的 `fields`。
+
+调用 `paper_printer.list_templates` 可返回全部模板的中文名与 ID。
 
 ## 支持的机型
 

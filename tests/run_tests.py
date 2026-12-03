@@ -109,6 +109,14 @@ def main() -> int:
     check("profile 58P5-1234", profiles.find_profile("58P5-1234").model, "58P5")
     check("profile unknown", profiles.find_profile("Kitchen Speaker").model, "Unknown")
 
+    # --- 模板中文名解析 ---
+    check("resolve 中文名", templates.resolve_ref("待办清单 · 样式1"), "backlog.1")
+    check("resolve 简写", templates.resolve_ref("待办3"), "backlog.3")
+    check("resolve 带样式数字", templates.resolve_ref("标签5"), "label.5")
+    check("resolve ID", templates.resolve_ref("backlog.1"), "backlog.1")
+    check("resolve 不存在", templates.resolve_ref("不存在的模板"), None)
+    check("choices 中文名", templates.template_choices()[0]["name"], "待办清单 · 样式1")
+
     # --- 模板 ---
     listing = templates.list_templates()
     check("template count", len(listing), 97)

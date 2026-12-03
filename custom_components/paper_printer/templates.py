@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -64,6 +65,74 @@ def list_templates() -> list[dict[str, Any]]:
             }
         )
     return result
+
+
+FAMILY_ALIASES = {"待办": "backlog", "便签": "shortnote", "标签": "label", "课表": "timetable"}
+_FAMILY_WORDS = (
+    ("待办", "backlog"),
+    ("便签", "shortnote"),
+    ("便条", "shortnote"),
+    ("标签", "label"),
+    ("课表", "timetable"),
+    ("课程表", "timetable"),
+)
+
+
+def _norm_name(text: object) -> str:
+    return re.sub(r"[\s·•\-_/（）()]+", "", str(text)).lower()
+
+
+def _family_from_text(text: str) -> str | None:
+    for word, family in _FAMILY_WORDS:
+        if word in text:
+            return family
+    return None
+
+
+@lru_cache(maxsize=1)
+def _ref_index() -> tuple[dict[str, str], dict[str, str], dict[str, str]]:
+    ids: dict[str, str] = {}
+    names: dict[str, str] = {}
+    norms: dict[str, str] = {}
+    for item in index().get("templates", []):
+        tid = item["id"]
+        name = item.get("name") or tid
+        ids[tid] = tid
+        names[name] = tid
+        norms.setdefault(_norm_name(name), tid)
+        norms.setdefault(_norm_name(name.split("·")[0]), tid)
+    return ids, names, norms
+
+
+def resolve_ref(ref: object) -> str | None:
+    """把「模板 ID / 中文名 / 待办3」解析成模板 ID。"""
+    if not ref:
+        return None
+    text = str(ref).strip()
+    ids, names, norms = _ref_index()
+    if text in ids:
+        return text
+    if text in names:
+        return names[text]
+    norm = _norm_name(text)
+    if norm in norms:
+        return norms[norm]
+    match = re.match(r"^(.+?)\s*(\d+)$", text)
+    if match:
+        family = _family_from_text(match.group(1)) or FAMILY_ALIASES.get(match.group(1).strip())
+        if family:
+            candidate = f"{family}.{int(match.group(2))}"
+            if candidate in ids:
+                return candidate
+    return None
+
+
+def template_choices() -> list[dict[str, str]]:
+    """供下拉框使用的中文模板清单。"""
+    return [
+        {"id": item["id"], "name": item.get("name") or item["id"], "family": item.get("family", "")}
+        for item in index().get("templates", [])
+    ]
 
 
 def default_values(template: dict[str, Any]) -> dict[str, Any]:

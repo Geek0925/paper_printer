@@ -38,7 +38,7 @@ from .const import (
 )
 from .device import PaperPrinterDevice
 from .profiles import find_profile, profile_names, resolve_profile
-from .templates import list_templates
+from .templates import template_choices
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -346,7 +346,9 @@ class PaperPrinterOptionsFlow(config_entries.OptionsFlow):
             return self.async_create_entry(title="", data=cleaned)
 
         current = {**self._entry.data, **self._entry.options}
-        template_ids = ["none"] + [t["id"] for t in list_templates()]
+        template_options = [SelectOptionDict(value="none", label="（不指定）")] + [
+            SelectOptionDict(value=t["id"], label=t["name"]) for t in template_choices()
+        ]
         schema = vol.Schema(
             {
                 vol.Optional(CONF_QUALITY, default=int(current.get(CONF_QUALITY, DEFAULT_QUALITY))): vol.All(
@@ -368,7 +370,9 @@ class PaperPrinterOptionsFlow(config_entries.OptionsFlow):
                 ),
                 vol.Optional(
                     CONF_DEFAULT_TEMPLATE, default=current.get(CONF_DEFAULT_TEMPLATE, "none")
-                ): vol.In(template_ids),
+                ): SelectSelector(
+                    SelectSelectorConfig(options=template_options, mode=SelectSelectorMode.DROPDOWN)
+                ),
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema)

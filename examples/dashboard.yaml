@@ -26,7 +26,7 @@ views:
               target:
                 device_id: YOUR_DEVICE_ID
               data:
-                template: backlog.1
+                template: "待办清单 · 样式1"
                 values:
                   lines:
                     - 买牛奶
@@ -42,7 +42,7 @@ views:
               target:
                 device_id: YOUR_DEVICE_ID
               data:
-                template: shortnote.1
+                template: "便签 · 样式1"
                 values:
                   note: ""
 
@@ -55,7 +55,7 @@ views:
               target:
                 device_id: YOUR_DEVICE_ID
               data:
-                template: label.3
+                template: "标签 · 样式3"
                 label_height: 30
                 values:
                   text: 厨房用品

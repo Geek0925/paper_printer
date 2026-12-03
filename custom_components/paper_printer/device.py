@@ -23,7 +23,12 @@ from .const import (
 from .imaging import image_to_bitmap, open_image, render_text
 from .profiles import PrinterProfile
 from .protocol import Bitmap, PrinterState
-from .templates import default_values, load as load_template, render as render_template
+from .templates import (
+    default_values,
+    load as load_template,
+    render as render_template,
+    resolve_ref,
+)
 from .transport import PrinterError, PrinterTransport
 
 _LOGGER = logging.getLogger(__name__)
@@ -143,9 +148,10 @@ class PaperPrinterDevice:
         mode: int | None = None,
         timeout: float = 120.0,
     ) -> PrinterState:
-        template = load_template(template_id)
+        resolved = resolve_ref(template_id)
+        template = load_template(resolved) if resolved else None
         if template is None:
-            raise ValueError(f"模板不存在: {template_id}")
+            raise ValueError(f"模板不存在: {template_id}（可填模板 ID 或中文名，如「待办清单 · 样式1」）")
         if not values:
             values = default_values(template)
         bitmap = render_template(

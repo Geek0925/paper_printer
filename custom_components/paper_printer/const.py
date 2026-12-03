@@ -119,6 +119,7 @@ SERVICE_PRINT_TEMPLATE = "print_template"
 SERVICE_PRINT_QR = "print_qr"
 SERVICE_FEED = "feed"
 SERVICE_REFRESH = "refresh"
+SERVICE_LIST_TEMPLATES = "list_templates"
 
 SERVICE_ATTR_DEVICE_ID = "device_id"
 SERVICE_ATTR_CONFIG_ENTRY_ID = "config_entry_id"

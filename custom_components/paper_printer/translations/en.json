@@ -150,8 +150,8 @@
           "name": "Printer"
         },
         "template": {
-          "name": "Template ID",
-          "description": "e.g. backlog.1, shortnote.3, label.5, timetable.1."
+          "name": "Template",
+          "description": "Chinese template name (e.g. 待办清单 · 样式1) or template ID (backlog.1)."
         },
         "values": {
           "name": "Values",
@@ -205,6 +205,10 @@
           "name": "Printer"
         }
       }
+    },
+    "list_templates": {
+      "name": "List templates",
+      "description": "Return all bundled templates with IDs and Chinese names."
     }
   }
 }

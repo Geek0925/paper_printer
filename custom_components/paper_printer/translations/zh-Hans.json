@@ -19,7 +19,7 @@
       },
       "scan": {
         "title": "扫描周边蓝牙设备",
-        "description": "发现 {count} 台设备。列表为空时可选「先添加，稍后自动发现设备」，集成会在后台等待打印机广播并自动绑定。",
+        "description": "发现 {count} 台设备。打印机关机、被手机 App 占用或不在范围内时列表为空，请开机后点「重新扫描」；也可以手动输入 MAC。",
         "data": {
           "device": "选择设备"
         }
@@ -43,8 +43,7 @@
       "device_not_found": "设备已离开范围，请重新扫描。"
     },
     "abort": {
-      "already_configured": "该打印机已配置。",
-      "auto_adopted": "已自动绑定到等待发现设备的条目。"
+      "already_configured": "该打印机已配置。"
     }
   },
   "options": {
@@ -151,8 +150,8 @@
           "name": "打印机"
         },
         "template": {
-          "name": "模板 ID",
-          "description": "如 backlog.1、shortnote.3、label.5、timetable.1。"
+          "name": "模板",
+          "description": "可填中文名（如「待办清单 · 样式1」）或模板 ID（backlog.1）。"
         },
         "values": {
           "name": "字段值",
@@ -206,6 +205,10 @@
           "name": "打印机"
         }
       }
+    },
+    "list_templates": {
+      "name": "模板列表",
+      "description": "返回全部内置模板的 ID 与中文名称。"
     }
   }
 }

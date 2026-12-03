@@ -10,7 +10,7 @@ actions:
     target:
       device_id: YOUR_DEVICE_ID
     data:
-      template: backlog.1
+      template: "待办清单 · 样式1"
       values:
         lines:
           - "今日重点："

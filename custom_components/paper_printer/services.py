@@ -26,8 +26,10 @@ from .const import (
     SERVICE_PRINT_TEMPLATE,
     SERVICE_PRINT_TEXT,
     SERVICE_REFRESH,
+    SERVICE_LIST_TEMPLATES,
 )
 from .device import PaperPrinterDevice
+from .templates import template_choices
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -239,6 +241,10 @@ async def async_handle_refresh(hass: HomeAssistant, call: ServiceCall) -> Servic
     return {"state": state.as_dict(), "address": device.address}
 
 
+async def async_handle_list_templates(hass: HomeAssistant, call: ServiceCall) -> ServiceResponse:
+    return {"templates": template_choices()}
+
+
 async def async_register_services(hass: HomeAssistant) -> None:
     if hass.services.has_service(DOMAIN, SERVICE_PRINT_TEXT):
         return
@@ -247,6 +253,13 @@ async def async_register_services(hass: HomeAssistant) -> None:
     hass.services.async_register(DOMAIN, SERVICE_PRINT_TEMPLATE, async_handle_print_template, schema=PRINT_TEMPLATE_SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_PRINT_QR, async_handle_print_qr, schema=PRINT_QR_SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_FEED, async_handle_feed, schema=FEED_SCHEMA)
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_LIST_TEMPLATES,
+        async_handle_list_templates,
+        schema=vol.Schema({}),
+        supports_response=SupportsResponse.ONLY,
+    )
     hass.services.async_register(
         DOMAIN,
         SERVICE_REFRESH,

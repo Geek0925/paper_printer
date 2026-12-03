@@ -150,8 +150,8 @@
           "name": "打印机"
         },
         "template": {
-          "name": "模板 ID",
-          "description": "如 backlog.1、shortnote.3、label.5、timetable.1。"
+          "name": "模板",
+          "description": "可填中文名（如「待办清单 · 样式1」）或模板 ID（backlog.1）。"
         },
         "values": {
           "name": "字段值",
@@ -205,6 +205,10 @@
           "name": "打印机"
         }
       }
+    },
+    "list_templates": {
+      "name": "模板列表",
+      "description": "返回全部内置模板的 ID 与中文名称。"
     }
   }
 }
