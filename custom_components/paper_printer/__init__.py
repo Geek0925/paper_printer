@@ -16,7 +16,15 @@ from homeassistant.components.bluetooth import (
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 
-from .const import CONF_ADDRESS, CONF_MODEL, CONF_NAME, CONF_PAPER_WIDTH, DOMAIN, PLATFORMS
+from .const import (
+    CONF_ADDRESS,
+    CONF_MODEL,
+    CONF_NAME,
+    CONF_PAPER_WIDTH,
+    DOMAIN,
+    PLATFORMS,
+    SERVICE_UUIDS,
+)
 from .coordinator import PaperPrinterCoordinator
 from .device import PaperPrinterDevice
 from .profiles import find_profile, resolve_profile
@@ -57,12 +65,17 @@ def _async_setup_discovery(hass: HomeAssistant) -> None:
 
     seen: dict[str, float] = {}
 
+    known_uuids = {uuid.lower() for uuid in SERVICE_UUIDS}
+
     @callback
     def _on_advert(service_info: BluetoothServiceInfoBleak, change: BluetoothChange) -> None:
         name = (service_info.name or "").strip()
+        uuid_hit = any(str(u).lower() in known_uuids for u in (service_info.service_uuids or []))
         if not name:
-            return
-        if find_profile(name).model == "Unknown":
+            # 很多机型广播里不带名字（例如 AF30 的 X6），靠服务 UUID 识别
+            if not uuid_hit:
+                return
+        elif find_profile(name).model == "Unknown" and not uuid_hit:
             return
         address = str(service_info.address).upper()
 
@@ -80,7 +93,7 @@ def _async_setup_discovery(hass: HomeAssistant) -> None:
                 return
 
         seen[address] = now
-        _LOGGER.debug("发现打印机候选 %s (%s)，发起发现流程", name, address)
+        _LOGGER.debug("发现打印机候选 %s (%s, uuid_hit=%s)，发起发现流程", name or "(无名)", address, uuid_hit)
         hass.async_create_task(
             hass.config_entries.flow.async_init(
                 DOMAIN,
