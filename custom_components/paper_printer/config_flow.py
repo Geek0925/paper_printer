@@ -59,7 +59,11 @@ def _normalize_address(address: str) -> str:
 
 
 def _default_name(address: str) -> str:
-    return f"热敏打印机 {address[-5:].replace(':', '')}"
+    """无广播名时按 App 风格生成：MAC 前两字节反序，如 90:EA:... -> Printer-EA90。"""
+    parts = address.split(":")
+    if len(parts) == 6:
+        return f"Printer-{parts[1]}{parts[0]}"
+    return f"Printer-{address[-4:].replace(':', '')}"
 
 
 def _known_model(name: str | None) -> str:

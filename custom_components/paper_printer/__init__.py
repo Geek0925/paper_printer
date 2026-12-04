@@ -206,7 +206,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: PaperPrinterConfigEntry)
     )
     options = dict(entry.options)
     device = PaperPrinterDevice(hass, address, name, profile, options)
-    coordinator = PaperPrinterCoordinator(hass, device)
+
+    async def _apply_identity() -> None:
+        await _async_apply_identity(hass, entry, device)
+
+    coordinator = PaperPrinterCoordinator(hass, device, on_refreshed=_apply_identity)
 
     entry.runtime_data = RuntimeData(device=device, coordinator=coordinator)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
@@ -220,6 +224,33 @@ async def async_setup_entry(hass: HomeAssistant, entry: PaperPrinterConfigEntry)
 
     _LOGGER.debug("已加载 %s (%s)", name, address)
     return True
+
+
+async def _async_apply_identity(
+    hass: HomeAssistant, entry: PaperPrinterConfigEntry, device: PaperPrinterDevice
+) -> None:
+    """连上后拿 GATT 设备名（如 X6-EA90），回填机型与条目名称。"""
+    gatt_name = (device.transport.device_name or "").strip()
+    if not gatt_name:
+        return
+    data = dict(entry.data)
+    profile = find_profile(gatt_name)
+    changed = False
+
+    model = str(data.get(CONF_MODEL) or "auto")
+    if model in ("auto", "") and profile.model != "Unknown":
+        data[CONF_MODEL] = profile.model
+        changed = True
+
+    current = str(data.get(CONF_NAME) or "")
+    if (not current or current.startswith("Printer-") or current.startswith("热敏打印机")) and current != gatt_name:
+        data[CONF_NAME] = gatt_name
+        changed = True
+
+    if not changed:
+        return
+    _LOGGER.info("从 GATT 读取到设备名 %s，更新条目 %s", gatt_name, entry.entry_id)
+    hass.config_entries.async_update_entry(entry, data=data, title=data.get(CONF_NAME) or gatt_name)
 
 
 async def _async_initial_refresh(coordinator: PaperPrinterCoordinator) -> None:

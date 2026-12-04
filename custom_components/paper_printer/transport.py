@@ -93,6 +93,7 @@ class PrinterTransport:
         self._waiters: dict[int, asyncio.Future[bytes]] = {}
         self._chunk = 20
         self._last_used = 0.0
+        self.device_name: str | None = None
 
     # ------------------------------------------------------------------
     # 连接
@@ -138,6 +139,7 @@ class PrinterTransport:
             raise
 
         await self._async_negotiate_mtu()
+        self.device_name = await self._async_read_device_name(client)
         self._chunk = self._resolve_chunk()
         _LOGGER.debug("%s 已连接，分片 %s 字节", self.address, self._chunk)
         await self._async_handshake()
@@ -159,6 +161,24 @@ class PrinterTransport:
             await asyncio.wait_for(acquire(), timeout=5.0)
         except (asyncio.TimeoutError, BleakError, OSError) as err:
             _LOGGER.debug("%s 读取 MTU 失败: %s", self.address, err)
+
+    async def _async_read_device_name(self, client: BleakClientWithServiceCache) -> str | None:
+        """读 GATT Device Name (0x2A00)。
+
+        很多机型广播里不带名字，App 是连上后读这个特征拿到 "X6-EA90"。
+        """
+        for service in client.services:
+            for char in service.characteristics:
+                if str(char.uuid).lower() != "00002a00-0000-1000-8000-00805f9b34fb":
+                    continue
+                try:
+                    raw = await client.read_gatt_char(char)
+                except Exception as err:  # noqa: BLE001 - 读不到不影响打印
+                    _LOGGER.debug("%s 读取设备名失败: %s", self.address, err)
+                    return None
+                name = raw.decode("utf-8", "ignore").strip("\x00 \t\r\n")
+                return name or None
+        return None
 
     def _resolve_chunk(self) -> int:
         if self._chunk_override:
