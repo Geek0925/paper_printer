@@ -33,7 +33,14 @@ from .services import async_register_services
 _LOGGER = logging.getLogger(__name__)
 
 KEY_DISCOVERY = "discovery_unsub"
+KEY_TASK = "discovery_task"
+KEY_SEEN = "discovery_seen"
+
 DISCOVERY_REPEAT_SECONDS = 300
+DISCOVERY_POLL_SECONDS = 20
+STALE_RSSI = -120
+
+KNOWN_UUIDS = {uuid.lower() for uuid in SERVICE_UUIDS}
 
 
 @dataclass
@@ -45,71 +52,123 @@ class RuntimeData:
 PaperPrinterConfigEntry = ConfigEntry[RuntimeData]
 
 
-async def async_setup(hass: HomeAssistant, config: dict) -> bool:
-    await async_register_services(hass)
-    _async_setup_discovery(hass)
-    return True
+# ---------------------------------------------------------------------------
+# 发现（广播回调 + 主动轮询，双通道）
+# ---------------------------------------------------------------------------
+def _is_candidate(service_info: BluetoothServiceInfoBleak) -> bool:
+    """名字命中机型表，或广播带已知服务 UUID（很多机型广播无名字）。"""
+    name = (service_info.name or "").strip()
+    uuid_hit = any(str(u).lower() in KNOWN_UUIDS for u in (service_info.service_uuids or []))
+    if not name:
+        return uuid_hit
+    return find_profile(name).model != "Unknown" or uuid_hit
+
+
+def _should_skip(
+    hass: HomeAssistant, address: str, seen: dict[str, float], now: float
+) -> bool:
+    if (last := seen.get(address)) and now - last < DISCOVERY_REPEAT_SECONDS:
+        return True
+    for entry in hass.config_entries.async_entries(DOMAIN):
+        if str(entry.data.get(CONF_ADDRESS, "")).upper() == address:
+            return True
+    for flow in hass.config_entries.flow.async_progress():
+        context = flow.get("context") or {}
+        if flow.get("handler") == DOMAIN and str(context.get("unique_id", "")).upper() == address:
+            return True
+    return False
+
+
+async def _async_start_flow(hass: HomeAssistant, service_info: BluetoothServiceInfoBleak) -> None:
+    try:
+        await hass.config_entries.flow.async_init(
+            DOMAIN,
+            context={"source": "bluetooth"},
+            data=service_info,
+        )
+    except Exception as err:  # noqa: BLE001 - 发现失败不应影响主流程
+        _LOGGER.debug("发起发现流程失败 %s: %s", service_info.address, err)
+
+
+@callback
+def _try_create_flow(
+    hass: HomeAssistant,
+    service_info: BluetoothServiceInfoBleak,
+    seen: dict[str, float],
+    source: str,
+) -> None:
+    if not _is_candidate(service_info):
+        return
+    address = str(service_info.address).upper()
+    now = time.monotonic()
+    if _should_skip(hass, address, seen, now):
+        return
+    seen[address] = now
+    _LOGGER.debug(
+        "发现候选[%s] %s (%s, uuid=%s)",
+        source,
+        (service_info.name or "(无名)"),
+        address,
+        service_info.service_uuids,
+    )
+    hass.async_create_task(
+        _async_start_flow(hass, service_info),
+        f"paper_printer_discover_{address}",
+    )
+
+
+async def _async_discovery_poll(hass: HomeAssistant, seen: dict[str, float]) -> None:
+    """每 20 秒扫一次 HA 的发现缓存。
+
+    HA 2026.12 起广播回调在部分场景不再触发，单靠 callback 会漏发现；
+    轮询蓝牙集成自己的发现缓存更可靠，也不受「名字是否存在」影响。
+    """
+    while True:
+        try:
+            for service_info in bluetooth.async_discovered_service_info(hass, connectable=True):
+                if (service_info.rssi or -127) <= STALE_RSSI:
+                    continue  # 过期缓存（-127），不要弹出幽灵设备
+                _try_create_flow(hass, service_info, seen, "poll")
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.debug("发现轮询异常: %s", err)
+        await asyncio.sleep(DISCOVERY_POLL_SECONDS)
 
 
 @callback
 def _async_setup_discovery(hass: HomeAssistant) -> None:
-    """监听所有可连接广播，命中机型表就发起 HA 发现流程（进入「已发现」列表）。
-
-    manifest 里的 matcher 受 HA「local_name 前缀至少 3 字符」限制，
-    D1 / X1 / M2 这类 2 字符机型名无法表达；这里用 Python 侧完整机型表匹配，
-    所以任何已知机型都能出现在发现列表里。
-    """
     store = hass.data.setdefault(DOMAIN, {})
-    if store.get(KEY_DISCOVERY):
-        return
+    seen: dict[str, float] = store.setdefault(KEY_SEEN, {})
 
-    seen: dict[str, float] = {}
+    if not store.get(KEY_DISCOVERY):
 
-    known_uuids = {uuid.lower() for uuid in SERVICE_UUIDS}
+        @callback
+        def _on_advert(
+            service_info: BluetoothServiceInfoBleak, change: BluetoothChange
+        ) -> None:
+            _try_create_flow(hass, service_info, seen, "callback")
 
-    @callback
-    def _on_advert(service_info: BluetoothServiceInfoBleak, change: BluetoothChange) -> None:
-        name = (service_info.name or "").strip()
-        uuid_hit = any(str(u).lower() in known_uuids for u in (service_info.service_uuids or []))
-        if not name:
-            # 很多机型广播里不带名字（例如 AF30 的 X6），靠服务 UUID 识别
-            if not uuid_hit:
-                return
-        elif find_profile(name).model == "Unknown" and not uuid_hit:
-            return
-        address = str(service_info.address).upper()
+        try:
+            store[KEY_DISCOVERY] = bluetooth.async_register_callback(
+                hass,
+                _on_advert,
+                {"connectable": True},
+                BluetoothScanningMode.ACTIVE,
+            )
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.debug("注册广播回调失败: %s", err)
 
-        now = time.monotonic()
-        if (last := seen.get(address)) and now - last < DISCOVERY_REPEAT_SECONDS:
-            return
-
-        for entry in hass.config_entries.async_entries(DOMAIN):
-            if str(entry.data.get(CONF_ADDRESS, "")).upper() == address:
-                return
-
-        for flow in hass.config_entries.flow.async_progress():
-            context = flow.get("context") or {}
-            if flow.get("handler") == DOMAIN and str(context.get("unique_id", "")).upper() == address:
-                return
-
-        seen[address] = now
-        _LOGGER.debug("发现打印机候选 %s (%s, uuid_hit=%s)，发起发现流程", name or "(无名)", address, uuid_hit)
-        hass.async_create_task(
-            hass.config_entries.flow.async_init(
-                DOMAIN,
-                context={"source": "bluetooth"},
-                data=service_info,
-            ),
-            f"paper_printer_discover_{address}",
+    if not store.get(KEY_TASK):
+        store[KEY_TASK] = hass.async_create_background_task(
+            _async_discovery_poll(hass, seen),
+            "paper_printer_discovery",
         )
+        _LOGGER.debug("已启动发现轮询")
 
-    store[KEY_DISCOVERY] = bluetooth.async_register_callback(
-        hass,
-        _on_advert,
-        {"connectable": True},
-        BluetoothScanningMode.ACTIVE,
-    )
-    _LOGGER.debug("已注册广播发现监听")
+
+async def async_setup(hass: HomeAssistant, config: dict) -> bool:
+    await async_register_services(hass)
+    _async_setup_discovery(hass)
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: PaperPrinterConfigEntry) -> bool:
@@ -159,6 +218,16 @@ async def async_unload_entry(hass: HomeAssistant, entry: PaperPrinterConfigEntry
     unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unloaded:
         await entry.runtime_data.device.async_shutdown()
+
+    # 最后一个条目卸载后停止发现任务
+    if not hass.config_entries.async_entries(DOMAIN):
+        store = hass.data.get(DOMAIN, {})
+        task = store.pop(KEY_TASK, None)
+        if task is not None:
+            task.cancel()
+        unsub = store.pop(KEY_DISCOVERY, None)
+        if unsub is not None:
+            unsub()
     return unloaded
 
 
