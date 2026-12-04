@@ -13,7 +13,7 @@ from homeassistant.components.bluetooth import (
     BluetoothScanningMode,
     BluetoothServiceInfoBleak,
 )
-from homeassistant.config_entries import ConfigEntry
+from homeassistant.config_entries import SOURCE_IGNORE, ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 
 from .const import (
@@ -39,6 +39,8 @@ KEY_SEEN = "discovery_seen"
 DISCOVERY_REPEAT_SECONDS = 300
 DISCOVERY_POLL_SECONDS = 20
 STALE_RSSI = -120
+SEEN_TTL_SECONDS = 1800
+SEEN_MAX_ENTRIES = 2000
 
 KNOWN_UUIDS = {uuid.lower() for uuid in SERVICE_UUIDS}
 
@@ -69,7 +71,12 @@ def _should_skip(
 ) -> bool:
     if (last := seen.get(address)) and now - last < DISCOVERY_REPEAT_SECONDS:
         return True
-    for entry in hass.config_entries.async_entries(DOMAIN):
+    for entry in hass.config_entries.async_entries(DOMAIN, include_ignore=True):
+        if entry.source == SOURCE_IGNORE:
+            # 用户点过「忽略」，不要反复弹卡片
+            if str(entry.unique_id or "").upper() == address:
+                return True
+            continue
         if str(entry.data.get(CONF_ADDRESS, "")).upper() == address:
             return True
     for flow in hass.config_entries.flow.async_progress():
@@ -117,6 +124,19 @@ def _try_create_flow(
     )
 
 
+def _prune_seen(seen: dict[str, float], now: float) -> None:
+    """定期清理去重表，避免随机 MAC 设备让字典无限增长。"""
+    if len(seen) <= 256:
+        return
+    cutoff = now - SEEN_TTL_SECONDS
+    for address, stamp in list(seen.items()):
+        if stamp < cutoff:
+            del seen[address]
+    if len(seen) > SEEN_MAX_ENTRIES:
+        for address in sorted(seen, key=seen.get)[: len(seen) - SEEN_MAX_ENTRIES]:
+            del seen[address]
+
+
 async def _async_discovery_poll(hass: HomeAssistant, seen: dict[str, float]) -> None:
     """每 20 秒扫一次 HA 的发现缓存。
 
@@ -131,6 +151,7 @@ async def _async_discovery_poll(hass: HomeAssistant, seen: dict[str, float]) -> 
                 _try_create_flow(hass, service_info, seen, "poll")
         except Exception as err:  # noqa: BLE001
             _LOGGER.debug("发现轮询异常: %s", err)
+        _prune_seen(seen, time.monotonic())
         await asyncio.sleep(DISCOVERY_POLL_SECONDS)
 
 
