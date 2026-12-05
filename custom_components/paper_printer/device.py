@@ -65,6 +65,8 @@ class PaperPrinterDevice:
         self._lock = asyncio.Lock()
         self._state = PrinterState()
         self._last_used = 0.0
+        # 最后一次成功与设备通信的墙钟时间（用于判断「离线」，因为作业后会自动断连）
+        self.last_seen: float = 0.0
 
     @property
     def state(self) -> PrinterState:
@@ -89,6 +91,7 @@ class PaperPrinterDevice:
             )
             self._state = state
             self._last_used = time.monotonic()
+            self.last_seen = time.time()
             _LOGGER.debug(
                 "%s 打印结束 %.1fs, 状态=%s 电量=%s",
                 self.address,
@@ -193,6 +196,7 @@ class PaperPrinterDevice:
     async def async_refresh_state(self) -> PrinterState:
         async with self._lock:
             self._state = await self.transport.async_refresh_state()
+            self.last_seen = time.time()
             return self._state
 
     async def async_shutdown(self) -> None:

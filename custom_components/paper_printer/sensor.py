@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 from typing import Any
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
@@ -120,6 +121,14 @@ class StatusSensor(_BaseSensor):
             return "printing"
         if state.low_battery:
             return "low_battery"
-        if not self.coordinator.device.transport.connected:
+        # 作业/刷新后集成会主动断连释放设备，所以不能再用「未连接」判断离线；
+        # 改为「距上次成功通信超过 10 分钟」才算离线。
+        device = self.coordinator.device
+        if device.last_seen and time.time() - device.last_seen > 600:
             return "offline"
         return "idle"
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        device = self.coordinator.device
+        return {"last_seen": device.last_seen or None}
