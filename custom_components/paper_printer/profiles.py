@@ -22,6 +22,8 @@ class PrinterProfile:
     new_format: bool = False
     spp_only: bool = False
     can_print_label: bool = True
+    # A3 回包第 3 字节是 0.1V 电池电压（X6 实测：充满 0x29=4.1V，放电 0x26=3.8V）
+    battery_voltage: bool = False
 
     @property
     def paper_units(self) -> int:
@@ -79,7 +81,7 @@ PROFILES: tuple[PrinterProfile, ...] = (
     _p("S101"),
     _p("S102"),
     _p("X1"),
-    _p("X6"),
+    _p("X6", battery_voltage=True),
     _p("LP6"),
     _p("S01"),
     _p("PR30"),

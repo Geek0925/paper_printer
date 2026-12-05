@@ -66,7 +66,7 @@
   "entity": {
     "sensor": {
       "battery": {
-        "name": "Battery (raw)"
+        "name": "Battery"
       },
       "status": {
         "name": "Status",
