@@ -66,7 +66,7 @@
   "entity": {
     "sensor": {
       "battery": {
-        "name": "电量"
+        "name": "电量原始值"
       },
       "status": {
         "name": "状态",

@@ -57,10 +57,16 @@ class _BaseSensor(CoordinatorEntity[PaperPrinterCoordinator], SensorEntity):
 
 
 class BatterySensor(_BaseSensor):
+    """固件原始电量字节。
+
+    A3 回包第 3 字节在不同机型上语义并不统一：百分比 / 0..6 档位 / 0.1V 电压码，
+    X6 的 App 甚至不显示电量。所以这里**不再冒充百分比**，直接给出原始值，
+    并在属性里给出可解释的换算，传感器名也改成「电量原始值」。
+    """
+
     _attr_translation_key = "battery"
-    _attr_device_class = SensorDeviceClass.BATTERY
     _attr_state_class = SensorStateClass.MEASUREMENT
-    _attr_native_unit_of_measurement = "%"
+    _attr_icon = "mdi:battery-unknown"
 
     def __init__(self, coordinator: PaperPrinterCoordinator, entry: ConfigEntry) -> None:
         super().__init__(coordinator, entry, "battery")
@@ -68,19 +74,27 @@ class BatterySensor(_BaseSensor):
     @property
     def native_value(self) -> int | None:
         state: PrinterState | None = self.coordinator.data
-        if state is None or state.battery == 0:
+        if state is None or state.battery <= 0:
             return None
-        # 部分机型上报 0..6 档位而非百分比
-        if state.battery <= 7:
-            return round(state.battery / 7 * 100)
-        return min(100, state.battery)
+        return state.battery
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         state: PrinterState | None = self.coordinator.data
         if state is None:
             return {}
-        return {"raw_battery": state.battery, "charging": state.charging}
+        raw = state.battery
+        attrs: dict[str, Any] = {"raw_battery": raw, "charging": state.charging}
+        if raw <= 7:
+            attrs["battery_mode"] = "gear"
+            attrs["estimated_percent"] = round(raw / 7 * 100)
+        elif raw <= 45:
+            attrs["battery_mode"] = "voltage_or_gear"
+            attrs["voltage_estimate_v"] = round(raw / 10, 1)
+        else:
+            attrs["battery_mode"] = "percent"
+            attrs["estimated_percent"] = min(100, raw)
+        return attrs
 
 
 class StatusSensor(_BaseSensor):
