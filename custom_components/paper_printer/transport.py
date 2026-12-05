@@ -18,6 +18,7 @@ from .const import (
     DEFAULT_CHUNK_DELAY_MS,
     DEFAULT_EMPTY_MTU,
     FLOW_TIMEOUT,
+    FRAME_NEW_PREFIX,
     HANDSHAKE_TIMEOUT,
     NOTIFY_UUIDS,
     WRITE_UUIDS,
@@ -41,6 +42,39 @@ from .protocol import (
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+# 作业结束后空闲多久主动断开（秒）；0 = 不断开
+RELEASE_IDLE_SECONDS = 8.0
+
+
+def split_frames(data: bytes) -> list[bytes]:
+    """把字节流按 `51 78 <len>` 帧头切成独立帧（兼容 0x12 新格式前缀）。
+
+    设备固件按「一次 BLE 写 = 一帧」解析，所以写之前必须帧对齐。
+    """
+    frames: list[bytes] = []
+    i = 0
+    n = len(data)
+    while i < n:
+        start = i
+        if data[i] == FRAME_NEW_PREFIX and i + 2 < n and data[i + 1] == 0x51 and data[i + 2] == 0x78:
+            base = i + 1
+        elif data[i] == 0x51 and i + 1 < n and data[i + 1] == 0x78:
+            base = i
+        else:
+            i += 1
+            continue
+        if base + 6 > n:
+            break
+        length = data[base + 4] | (data[base + 5] << 8)
+        total = (base - start) + 6 + length + 2
+        if start + total > n:
+            break
+        frames.append(data[start : start + total])
+        i = start + total
+    if i < n:
+        frames.append(data[i:])
+    return frames
 
 
 class PrinterError(Exception):
@@ -93,6 +127,7 @@ class PrinterTransport:
         self._waiters: dict[int, asyncio.Future[bytes]] = {}
         self._chunk = 20
         self._last_used = 0.0
+        self._release_task: asyncio.Task[None] | None = None
         self.device_name: str | None = None
 
     # ------------------------------------------------------------------
@@ -346,17 +381,28 @@ class PrinterTransport:
                 raise FlowTimeout("设备缓冲长时间为满") from err
         chunk = self._chunk
         delay = self._interval_ms / 1000 if self._interval_ms else 0
-        for offset in range(0, len(data), chunk):
+        # 真机（X6 固件 1.3.4.x）实测：固件**不重组跨 BLE 写分片的协议帧**。
+        # 按 MTU 切流（例如 177 字节一刀切）会把 51 78 帧切在中间，设备直接丢掉，
+        # 表现为「写成功但不出纸」。必须一帧一次 write_gatt_char。
+        frames = split_frames(data)
+        for frame in frames:
             if not self._flow.is_set() and not bypass_flow:
                 try:
                     await asyncio.wait_for(self._flow.wait(), FLOW_TIMEOUT)
                 except asyncio.TimeoutError as err:
                     raise FlowTimeout("设备缓冲长时间为满") from err
-            piece = data[offset : offset + chunk]
-            try:
-                await client.write_gatt_char(self._write_char, piece, response=self._write_response)
-            except BleakError as err:
-                raise CannotConnect(f"写入失败: {err}") from err
+            if len(frame) <= chunk:
+                pieces = (frame,)
+            else:
+                _LOGGER.debug(
+                    "%s 帧 %s 字节超过分片 %s，设备可能丢弃该帧", self.address, len(frame), chunk
+                )
+                pieces = tuple(frame[i : i + chunk] for i in range(0, len(frame), chunk))
+            for piece in pieces:
+                try:
+                    await client.write_gatt_char(self._write_char, piece, response=self._write_response)
+                except BleakError as err:
+                    raise CannotConnect(f"写入失败: {err}") from err
             if delay:
                 await asyncio.sleep(delay)
 
@@ -391,7 +437,9 @@ class PrinterTransport:
         _LOGGER.debug("%s 打印作业 %s 字节，%s 行", self.address, len(stream), sum(b.height for b in bitmaps))
         await self._async_write(stream)
         self._last_used = time.monotonic()
-        return await self._async_wait_done(timeout)
+        state = await self._async_wait_done(timeout)
+        self._schedule_release()
+        return state
 
     async def _async_wait_done(self, timeout: float) -> PrinterState:
         """发送完成 ≠ 出纸；轮询 A3，bit7 清零且无错误位视为完成（推断）。"""
@@ -431,6 +479,8 @@ class PrinterTransport:
             self.profile.paper_units, self.profile.new_format
         )
         await self._async_write(data)
+        self._last_used = time.monotonic()
+        self._schedule_release()
 
     async def async_refresh_state(self) -> PrinterState:
         await self.async_connect()
@@ -440,9 +490,41 @@ class PrinterTransport:
         state = parse_state_frame(frame)
         if state is not None:
             self._state = state
+        self._last_used = time.monotonic()
+        self._schedule_release()
         return self._state
 
+    def _schedule_release(self, delay: float = RELEASE_IDLE_SECONDS) -> None:
+        """打印完成后空闲几秒就主动断开。
+
+        打印机同一时刻只接受一个中心设备：集成一直占着连接时，手机 App 会
+        「连不上」。App 自己也是打完就断，这里对齐同样行为。
+        """
+        if not self.hass or RELEASE_IDLE_SECONDS <= 0:
+            return
+        task = self._release_task
+        if task is not None and not task.done():
+            task.cancel()
+        self._release_task = self.hass.async_create_task(
+            self._async_release(delay), f"paper_printer_release_{self.address}"
+        )
+
+    async def _async_release(self, delay: float) -> None:
+        try:
+            await asyncio.sleep(delay)
+        except asyncio.CancelledError:
+            return
+        if time.monotonic() - self._last_used < delay:
+            return
+        if self.connected:
+            _LOGGER.debug("%s 空闲 %.0fs，主动断开释放设备", self.address, delay)
+            await self.async_disconnect()
+
     async def async_disconnect(self) -> None:
+        task = self._release_task
+        self._release_task = None
+        if task is not None and not task.done():
+            task.cancel()
         client = self._client
         self._client = None
         self._write_char = None
